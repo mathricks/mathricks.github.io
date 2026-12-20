@@ -219,6 +219,16 @@ a.logo:hover .logo-mark {
     display: none;
   }
 
+  /* Keep language choices in view instead of behind horizontal scrolling. */
+  .nav .nav-actions:has(.language-switch) {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .nav .nav-actions .language-switch {
+    flex: none;
+  }
+
   .nav .nav-actions .btn {
     flex: none;
     white-space: nowrap;
