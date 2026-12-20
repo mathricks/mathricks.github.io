@@ -1,0 +1,13 @@
+<header>
+    <div class="container nav">
+      <a class="logo" href="/" aria-label="Mathricks home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
+      <nav class="nav-actions" aria-label="Primary">
+        <a class="btn" href="/games.html"{% if include.current == "games" %} aria-current="page"{% endif %}>Games</a>
+        <a class="btn" href="/apps.html"{% if include.current == "apps" %} aria-current="page"{% endif %}>Apps</a>
+        <a class="btn" href="/blog/"{% if include.current == "notes" %} aria-current="page"{% endif %}>Notes</a>
+        <a class="btn" href="/company/"{% if include.current == "studio" %} aria-current="page"{% endif %}>Studio</a>
+        <a class="btn" href="/support/"{% if include.current == "support" %} aria-current="page"{% endif %}>Support</a>
+        <button class="toggle" id="themeToggle" aria-label="Toggle dark/light"></button>
+      </nav>
+    </div>
+  </header>
