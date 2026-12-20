@@ -1028,7 +1028,7 @@ footer {
     }
 
     .corner-r::after {
-        right: -30px;
+        right: 0;
         bottom: -2px;
         width: 60px;
     }

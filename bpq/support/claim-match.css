@@ -217,7 +217,7 @@ a:hover {
 }
 
 .cross-bottom::after {
-  right: -24px;
+  right: 0;
   bottom: 32px;
   width: 280px;
   height: 2px;
@@ -437,7 +437,7 @@ code {
   }
 
   .cross-bottom::after {
-    right: -18px;
+    right: 0;
     bottom: 24px;
     width: 210px;
   }
