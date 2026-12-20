@@ -2,7 +2,8 @@
 // GitHub Pages.
 //
 // It only ever answers with a 302 to another URL of this site that is listed
-// in the manifest, or with the untouched response from GitHub Pages. It reads
+// in the manifest, or with the response from GitHub Pages. Language entry
+// responses disable browser caching so a changed preference is evaluated. It reads
 // no secrets, calls no other service and stores nothing.
 //
 // Rules, in order:
@@ -141,6 +142,26 @@ export default {
     } catch {
       response = null;
     }
-    return response || fetch(request);
+    if (response) return response;
+
+    const originResponse = await fetch(request);
+    const path = new URL(request.url).pathname;
+    const group = GROUP_BY_PATH.get(path);
+    if ((request.method !== 'GET' && request.method !== 'HEAD') ||
+        !group || group.alt[group.default] !== path) return originResponse;
+
+    // A cached German page could otherwise bypass the Worker after a visitor
+    // changes their language. Protect entry URLs even on non-navigation GETs,
+    // since browsers can reuse those responses for subsequent navigations.
+    const entryResponse = new Response(originResponse.body, originResponse);
+    entryResponse.headers.set('Cache-Control', 'private, no-store');
+    const vary = entryResponse.headers.get('Vary') || '';
+    const fields = vary.toLowerCase().split(',').map((field) => field.trim());
+    if (!fields.includes('*')) {
+      for (const field of ['Accept-Language', 'Cookie']) {
+        if (!fields.includes(field.toLowerCase())) entryResponse.headers.append('Vary', field);
+      }
+    }
+    return entryResponse;
   },
 };

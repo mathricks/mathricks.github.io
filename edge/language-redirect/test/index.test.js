@@ -188,3 +188,45 @@ test('enables pass-through on exceptions before doing anything', async () => {
   assert.ok(enabled);
   assert.equal(response.status, 302);
 });
+
+test('entry pages cannot be reused from browser cache after a language change', async () => {
+  const realFetch = globalThis.fetch;
+  try {
+    for (const method of ['GET', 'HEAD']) {
+      for (const mode of ['navigate', 'cors']) {
+        const originResponse = new Response(method === 'HEAD' ? null : 'German page', {
+          status: 200,
+          headers: { 'Cache-Control': 'max-age=600', Vary: 'Accept-Encoding', 'X-From': 'origin' },
+        });
+        globalThis.fetch = async () => originResponse;
+        const response = await worker.fetch(page('/zweitwohnung/', {
+          'Accept-Language': 'en', Cookie: 'lang=de', 'Sec-Fetch-Mode': mode,
+        }, method), {}, { passThroughOnException() {} });
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+        assert.equal(response.headers.get('Vary'), 'Accept-Encoding, Accept-Language, Cookie');
+        assert.equal(response.headers.get('X-From'), 'origin');
+        assert.equal(await response.text(), method === 'HEAD' ? '' : 'German page');
+        assert.equal(originResponse.headers.get('Cache-Control'), 'max-age=600');
+        if (mode === 'navigate') {
+          expectRedirect(decide(page('/zweitwohnung/', { Cookie: 'lang=en' })), '/zweitwohnung/en/');
+        }
+      }
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('entry-page cache protection preserves wildcard and existing Vary fields', async () => {
+  const realFetch = globalThis.fetch;
+  try {
+    for (const vary of ['*', 'Accept-Encoding, cookie, accept-language']) {
+      globalThis.fetch = async () => new Response(null, { headers: { Vary: vary } });
+      const response = await worker.fetch(page('/ferienwohnung/support/'), {}, { passThroughOnException() {} });
+      assert.equal(response.headers.get('Vary'), vary);
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

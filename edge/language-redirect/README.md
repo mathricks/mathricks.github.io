@@ -26,9 +26,12 @@ the pages' `hreflang` tags and `sitemap.xml`.
 - Cookie and `?lang` values are checked against the supported languages.
   Anything else is ignored. `Accept-Language` is length-limited and
   strictly parsed.
-- Responses from GitHub Pages are returned unchanged: no headers are added or
-  removed. Redirects carry `Cache-Control: private, no-store`,
-  `Vary: Accept-Language, Cookie` and `X-Content-Type-Options: nosniff`.
+- German entry-page responses carry `Cache-Control: private, no-store` and
+  vary on `Accept-Language` and `Cookie`, preserving existing `Vary` fields.
+  This ensures a cached page cannot bypass a changed language preference.
+  Other origin responses are returned unchanged. Redirects also carry
+  `Cache-Control: private, no-store`, `Vary: Accept-Language, Cookie` and
+  `X-Content-Type-Options: nosniff`.
 - On any error the request falls through to GitHub Pages
   (`passThroughOnException`).
 - No secrets, bindings, storage or outgoing calls. No `*.workers.dev` or
