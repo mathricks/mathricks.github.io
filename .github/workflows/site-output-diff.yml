@@ -4,11 +4,14 @@
 # Nothing is deployed. A difference fails the check and is listed in the job
 # summary, so a change meant to be invisible (such as moving markup into
 # Jekyll includes) can be shown to change no published byte.
+# Opt in with [no-output-change] in the PR title. Ordinary content and
+# translation PRs are allowed to change the published site.
 name: Site output diff
 
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ concurrency:
 
 jobs:
   compare:
+    if: contains(github.event.pull_request.title, '[no-output-change]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
