@@ -38,6 +38,12 @@
   display: flex;
   align-items: center;
   gap: 20px;
+  min-width: 0;
+}
+
+.changelog-app-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .changelog-app-icon {
@@ -207,6 +213,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .version-tag {
@@ -242,6 +249,7 @@
   color: var(--fg);
   font-size: 0.96rem;
   line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .changelog-notes p {
@@ -333,5 +341,17 @@
 
   .version-tag {
     font-size: 1.15rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .changelog-app-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .changelog-app-title h1 {
+    font-size: clamp(1.5rem, 6vw, 1.85rem);
   }
 }
