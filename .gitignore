@@ -1,3 +1,9 @@
 */arch/*
 .DS_Store
 .claude/*
+
+# Local secrets and Cloudflare development files
+.env*
+.dev.vars*
+.wrangler/
+node_modules/

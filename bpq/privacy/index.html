@@ -77,7 +77,7 @@
 
   <main class="privacy-content">
     <h1>Privacy Policy</h1>
-    <p>Last Updated: August 15, 2026</p>
+    <p>Last Updated: November 21, 2026</p>
 
     <p>This privacy policy applies to the Bitcoin Puzzle Quest application for mobile devices and to the Bitcoin Puzzle
       Quest pages of the Mathricks website. The application is provided as a free service and is intended for use "as
@@ -102,6 +102,18 @@
       device or vendor identifiers to help enforce eligibility and reward limits. If you choose to join Game Center,
       your attempt counts may be shared with Apple's Game Center to power leaderboards and achievements, subject to
       Apple's privacy policy. Game Center is optional.</p>
+
+    <h2>Purchase Verification and the Thank-You Gift</h2>
+    <p>To check eligibility for the one-time version 4.0 gift, the app sends an Apple-signed transaction for an
+      earlier Power Surge pack purchase to Mathricks services. We verify Apple’s signature, the app and product,
+      purchase date, refund status, and production or testing environment. The gift does not require Game Center
+      or an invite code.</p>
+    <p>We store the transaction identifier, Apple’s app-specific account transaction identifier when available,
+      product identifier, purchase date, environment, gift amount, claim time, and a hash of a random claim value
+      in our Supabase database. Cloudflare operates the service that verifies the request. These records let us
+      deliver the gift, retry a lost response, and prevent another claim for the same purchase or app-specific
+      account. They are not used to target advertising. We do not receive your Apple Account password, email
+      address, payment-card details, or candidate private keys through this verification.</p>
 
     <h2>Advertising and Consent</h2>
     <p>The free version of Bitcoin Puzzle Quest may show banner ads, occasional full-screen ads, and optional rewarded
@@ -178,6 +190,10 @@
     </ul>
     <p>Game progress, candidate private keys, matching results, and found numbers stay on your device and are never
       transmitted to us, so they are not part of any processing described above. Deleting the app removes them.</p>
+    <p><strong>Gift claim retention.</strong> We retain the claim identifiers and grant record while needed to
+      operate the one-time gift and prevent duplicate claims. The purchase cutoff does not delete these records,
+      and there is currently no automatic expiry for gift claim records. Contact us about access or erasure;
+      deleting a claim record may affect our ability to enforce or investigate the one-time gift.</p>
     <p><strong>Retention.</strong> Invite-code records are kept only as long as needed to enforce reward limits and
       are then deleted. Support correspondence is kept as long as needed to handle your request and to meet any
       applicable record-keeping obligations. Data processed by Google for advertising is retained according to
@@ -199,9 +215,14 @@
       <li><em>Advertising data:</em> held by Google, not by us. Exercise your rights directly with Google through
         their <a href="https://policies.google.com/privacy" rel="noopener">Privacy Policy</a>. You can also reset or
         disable your device's advertising identifier in the iOS Settings app at any time.</li>
-      <li><em>Game Center and purchase history:</em>  held by Apple under
-        <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple's privacy policy</a>. We receive no
-        payment details and cannot alter Game Center records.</li>
+      <li><em>Gift claim records:</em> held by Mathricks in Supabase and processed through Cloudflare. Contact
+        support about these records. A BPQ invite code alone does not identify a gift claim, so we may need to
+        arrange verification of the relevant app transaction. Do not send account passwords, payment credentials,
+        candidate private keys, or full signed transaction tokens in an ordinary support message.</li>
+      <li><em>Game Center and App Store records:</em> held by Apple under
+        <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple's privacy policy</a>. Mathricks holds
+        the limited gift verification record described above, receives no payment details, and cannot alter
+        Game Center records.</li>
     </ul>
     <p>If you send us a request and we hold nothing that can be connected to you, we are not required to obtain extra
       information solely to identify you, and we will tell you so rather than leave you waiting (Art. 11 GDPR). We do

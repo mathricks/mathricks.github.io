@@ -1,0 +1,8 @@
+{
+  "name": "mathricks-language-redirect",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
