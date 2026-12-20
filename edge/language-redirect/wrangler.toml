@@ -1,0 +1,15 @@
+name = "mathricks-language-redirect"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Reachable only through the routes below: no *.workers.dev hostname and no
+# preview URLs, so there is no second public address for this code.
+workers_dev = false
+preview_urls = false
+
+# Phase 1: only the two German-first apps. The rest of the site never reaches
+# this Worker.
+routes = [
+  { pattern = "mathricks.com/zweitwohnung*", zone_name = "mathricks.com" },
+  { pattern = "mathricks.com/ferienwohnung*", zone_name = "mathricks.com" },
+]

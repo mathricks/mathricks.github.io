@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://mathricks.com/</loc>
     <priority>1.0</priority>
@@ -162,31 +162,49 @@
   </url>
   <url>
     <loc>https://mathricks.com/zweitwohnung/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/zweitwohnung/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/zweitwohnung/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/zweitwohnung/"/>
     <lastmod>2026-09-26</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mathricks.com/zweitwohnung/en/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/zweitwohnung/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/zweitwohnung/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/zweitwohnung/"/>
     <lastmod>2026-09-26</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mathricks.com/zweitwohnung/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/zweitwohnung/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/zweitwohnung/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/zweitwohnung/changelog/"/>
     <lastmod>2026-09-26</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mathricks.com/zweitwohnung/en/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/zweitwohnung/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/zweitwohnung/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/zweitwohnung/changelog/"/>
     <lastmod>2026-09-26</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mathricks.com/zweitwohnung/support/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/zweitwohnung/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/zweitwohnung/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/zweitwohnung/support/"/>
     <lastmod>2026-09-15</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://mathricks.com/zweitwohnung/en/support/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/zweitwohnung/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/zweitwohnung/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/zweitwohnung/support/"/>
     <lastmod>2026-09-15</lastmod>
     <priority>0.5</priority>
   </url>
@@ -197,21 +215,33 @@
   </url>
   <url>
     <loc>https://mathricks.com/ferienwohnung/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/ferienwohnung/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/ferienwohnung/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/ferienwohnung/"/>
     <lastmod>2026-09-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mathricks.com/ferienwohnung/en/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/ferienwohnung/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/ferienwohnung/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/ferienwohnung/"/>
     <lastmod>2026-09-28</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mathricks.com/ferienwohnung/support/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/ferienwohnung/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/ferienwohnung/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/ferienwohnung/support/"/>
     <lastmod>2026-09-28</lastmod>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://mathricks.com/ferienwohnung/en/support/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/ferienwohnung/support/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/ferienwohnung/en/support/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/ferienwohnung/support/"/>
     <lastmod>2026-09-28</lastmod>
     <priority>0.5</priority>
   </url>
@@ -227,11 +257,17 @@
   </url>
   <url>
     <loc>https://mathricks.com/ferienwohnung/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/ferienwohnung/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/ferienwohnung/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/ferienwohnung/changelog/"/>
     <lastmod>2026-10-05</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://mathricks.com/ferienwohnung/en/changelog/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/ferienwohnung/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/ferienwohnung/en/changelog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/ferienwohnung/changelog/"/>
     <lastmod>2026-10-05</lastmod>
     <priority>0.7</priority>
   </url>
