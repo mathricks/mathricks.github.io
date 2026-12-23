@@ -1,4 +1,19 @@
 /* Shared controls for the localized Studio and Support pilot. */
+.localized-studio .container.nav {
+  height: auto;
+  min-height: 64px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.localized-studio .nav .nav-actions {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
 .localized-studio .language-switch {
   display: inline-flex;
   flex: none;
