@@ -57,7 +57,7 @@ class LocalizationTests(unittest.TestCase):
                         attrs += ' aria-current="page"'
                     links += f'<a href="{dest or item["path"]}"{attrs}>{label}</a>'
                 switches = ''.join(f'<a class="language-option" href="{target}" lang="{lang}" hreflang="{lang}"' + (' aria-current="page"' if lang == language else '') + f'>{lang.upper()}</a>' for lang, target in group["locales"].items())
-                page = f'<html lang="{language}" data-localization-id="{group["id"]}"><head><title>{escape(fields["title"])}</title><link rel="canonical" href="{url}">{alternates}{metadata}<script id="mathricks-ui-strings" type="application/json">{json.dumps(dictionaries[language])}</script></head><body><nav class="nav-actions" aria-label="Primary">{links}<button id="themeToggle"></button></nav>{switches}</body></html>'
+                page = f'<html lang="{language}" data-localization-id="{group["id"]}"><head><title>{escape(fields["title"])}</title><link rel="canonical" href="{url}">{alternates}{metadata}<script id="mathricks-ui-strings" type="application/json">{json.dumps(dictionaries[language])}</script></head><body><nav class="nav-actions" aria-label="Primary">{links}{switches}<button id="themeToggle"></button></nav></body></html>'
                 localization.page_file(self.site, path).write_text(page)
 
 

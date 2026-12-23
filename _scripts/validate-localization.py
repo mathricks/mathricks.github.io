@@ -217,7 +217,7 @@ class Page(HTMLParser):
         if tag == "a":
             if "language-option" in attrs.get("class", "").split():
                 self.switches.append(attrs)
-            if self._nav:
+            if self._nav and "language-option" not in attrs.get("class", "").split():
                 self._link = {**attrs, "text": ""}
                 self.nav_links.append(self._link)
         if attrs.get("id") == "themeToggle":
