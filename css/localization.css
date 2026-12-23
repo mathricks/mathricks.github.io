@@ -55,3 +55,8 @@
 .localized-studio main {
   overflow-wrap: anywhere;
 }
+
+/* Leave room for the wrapped sticky header when following section links. */
+.localized-studio main [id] {
+  scroll-margin-top: 200px;
+}
