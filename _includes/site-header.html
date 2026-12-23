@@ -1,13 +1,13 @@
+{%- assign header_language = page.lang | default: "en" -%}
+{%- assign header_i18n = site.data.i18n[header_language] | default: site.data.i18n.en -%}
 <header>
     <div class="container nav">
-      <a class="logo" href="/" aria-label="Mathricks home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
-      <nav class="nav-actions" aria-label="Primary">
-        <a class="btn" href="/games.html"{% if include.current == "games" %} aria-current="page"{% endif %}>Games</a>
-        <a class="btn" href="/apps.html"{% if include.current == "apps" %} aria-current="page"{% endif %}>Apps</a>
-        <a class="btn" href="/blog/"{% if include.current == "notes" %} aria-current="page"{% endif %}>Notes</a>
-        <a class="btn" href="/company/"{% if include.current == "studio" %} aria-current="page"{% endif %}>Studio</a>
-        <a class="btn" href="/support/"{% if include.current == "support" %} aria-current="page"{% endif %}>Support</a>
-        <button class="toggle" id="themeToggle" aria-label="Toggle dark/light"></button>
+      <a class="logo" href="/" aria-label="{{ header_i18n.navigation.home | escape }}"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
+      <nav class="nav-actions" aria-label="{{ header_i18n.navigation.primary | escape }}">
+        {%- for item in site.data.navigation %}
+        <a class="btn" href="{{ item.path | escape }}"{% if include.current == item.id %} aria-current="page"{% endif %}>{{ header_i18n.navigation.items[item.id] | escape }}</a>
+        {%- endfor %}
+        <button class="toggle" id="themeToggle" aria-label="{{ header_i18n.theme.toggle | escape }}"></button>
       </nav>
     </div>
   </header>
