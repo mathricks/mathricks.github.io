@@ -1,0 +1,43 @@
+{
+  "navigation": {
+    "primary": "Primary",
+    "home": "Mathricks home",
+    "items": {
+      "games": "Games",
+      "apps": "Apps",
+      "notes": "Notes",
+      "studio": "Studio",
+      "support": "Support"
+    }
+  },
+  "footer": {
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "legal": "Legal",
+    "rights": "All rights reserved."
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "de": "Deutsch",
+    "english_only": "English only"
+  },
+  "theme": {
+    "toggle": "Toggle dark/light",
+    "dark": "Switch to dark theme",
+    "light": "Switch to light theme",
+    "bw_dark": "Switch black and white theme to dark mode",
+    "bw_light": "Switch black and white theme to light mode",
+    "bw_toggle": "Toggle black and white theme",
+    "bw_on": "Turn on black and white theme",
+    "bw_off": "Turn off black and white theme",
+    "bw_title": "Black and white theme"
+  },
+  "consent": {
+    "label": "Cookie consent",
+    "message": "Optional analytics load only after consent.",
+    "privacy": "Privacy details",
+    "reject": "Opt out",
+    "accept": "Allow analytics"
+  }
+}

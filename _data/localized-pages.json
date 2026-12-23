@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "origin": "https://mathricks.com",
+  "languages": ["en", "de"],
+  "pages": [
+    {
+      "id": "zweitwohnung-home",
+      "default": "de",
+      "redirect": "automatic",
+      "locales": { "de": "/zweitwohnung/", "en": "/zweitwohnung/en/" },
+      "aliases": {}
+    },
+    {
+      "id": "zweitwohnung-support",
+      "default": "de",
+      "redirect": "automatic",
+      "locales": { "de": "/zweitwohnung/support/", "en": "/zweitwohnung/en/support/" },
+      "aliases": {}
+    },
+    {
+      "id": "zweitwohnung-changelog",
+      "default": "de",
+      "redirect": "automatic",
+      "locales": { "de": "/zweitwohnung/changelog/", "en": "/zweitwohnung/en/changelog/" },
+      "aliases": { "/zweitwohnung/changelog/en/": "/zweitwohnung/en/changelog/" }
+    },
+    {
+      "id": "ferienwohnung-home",
+      "default": "de",
+      "redirect": "automatic",
+      "locales": { "de": "/ferienwohnung/", "en": "/ferienwohnung/en/" },
+      "aliases": {}
+    },
+    {
+      "id": "ferienwohnung-support",
+      "default": "de",
+      "redirect": "automatic",
+      "locales": { "de": "/ferienwohnung/support/", "en": "/ferienwohnung/en/support/" },
+      "aliases": {}
+    },
+    {
+      "id": "ferienwohnung-changelog",
+      "default": "de",
+      "redirect": "automatic",
+      "locales": { "de": "/ferienwohnung/changelog/", "en": "/ferienwohnung/en/changelog/" },
+      "aliases": {}
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+name: Site localization validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate data and generated manifest
+        run: |
+          python3 _scripts/validate-localization.py
+          node _scripts/generate-language-manifest.mjs --check
+
+      - name: Test validation failures and Worker compatibility
+        run: |
+          python3 -m unittest discover -s _scripts/tests -p 'test_*.py'
+          node --test _scripts/tests/*.test.mjs
+          npm test --prefix edge/language-redirect
+
+      - name: Build with GitHub Pages
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Validate built localization and internal-file exclusions
+        run: python3 _scripts/validate-localization.py --site _site

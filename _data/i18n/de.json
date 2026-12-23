@@ -1,0 +1,43 @@
+{
+  "navigation": {
+    "primary": "Hauptnavigation",
+    "home": "Mathricks Startseite",
+    "items": {
+      "games": "Spiele",
+      "apps": "Apps",
+      "notes": "Beiträge",
+      "studio": "Studio",
+      "support": "Hilfe"
+    }
+  },
+  "footer": {
+    "contact": "Kontakt",
+    "privacy": "Datenschutz",
+    "legal": "Rechtliches",
+    "rights": "Alle Rechte vorbehalten."
+  },
+  "language": {
+    "label": "Sprache",
+    "en": "English",
+    "de": "Deutsch",
+    "english_only": "Nur auf Englisch"
+  },
+  "theme": {
+    "toggle": "Hell- oder Dunkelmodus wechseln",
+    "dark": "Zum Dunkelmodus wechseln",
+    "light": "Zum Hellmodus wechseln",
+    "bw_dark": "Schwarz-Weiß-Design in den Dunkelmodus wechseln",
+    "bw_light": "Schwarz-Weiß-Design in den Hellmodus wechseln",
+    "bw_toggle": "Schwarz-Weiß-Design umschalten",
+    "bw_on": "Schwarz-Weiß-Design einschalten",
+    "bw_off": "Schwarz-Weiß-Design ausschalten",
+    "bw_title": "Schwarz-Weiß-Design"
+  },
+  "consent": {
+    "label": "Cookie-Einwilligung",
+    "message": "Optionale Analysen werden erst nach deiner Einwilligung geladen.",
+    "privacy": "Datenschutzhinweise",
+    "reject": "Ablehnen",
+    "accept": "Analysen erlauben"
+  }
+}

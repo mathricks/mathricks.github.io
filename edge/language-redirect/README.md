@@ -16,8 +16,11 @@ How it decides, in order:
 4. There, the language is the `lang` cookie, else the best match from the
    browser's `Accept-Language`, else German.
 
-Pages are listed in [`src/manifest.js`](src/manifest.js). Keep it in step with
-the pages' `hreflang` tags and `sitemap.xml`.
+Pages are registered in [`../../_data/localized-pages.json`](../../_data/localized-pages.json).
+[`src/manifest.js`](src/manifest.js) is generated from that registry. From the
+repository root, run `node _scripts/generate-language-manifest.mjs` after editing
+it. `--check` detects missing or stale generated output. The localization
+validator checks the registry against page `hreflang` tags and `sitemap.xml`.
 
 ## Security properties
 
