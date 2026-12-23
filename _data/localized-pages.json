@@ -1,49 +1,104 @@
 {
   "version": 1,
   "origin": "https://mathricks.com",
-  "languages": ["en", "de"],
+  "languages": [
+    "en",
+    "de"
+  ],
   "pages": [
     {
       "id": "zweitwohnung-home",
       "default": "de",
       "redirect": "automatic",
-      "locales": { "de": "/zweitwohnung/", "en": "/zweitwohnung/en/" },
+      "locales": {
+        "de": "/zweitwohnung/",
+        "en": "/zweitwohnung/en/"
+      },
       "aliases": {}
     },
     {
       "id": "zweitwohnung-support",
       "default": "de",
       "redirect": "automatic",
-      "locales": { "de": "/zweitwohnung/support/", "en": "/zweitwohnung/en/support/" },
+      "locales": {
+        "de": "/zweitwohnung/support/",
+        "en": "/zweitwohnung/en/support/"
+      },
       "aliases": {}
     },
     {
       "id": "zweitwohnung-changelog",
       "default": "de",
       "redirect": "automatic",
-      "locales": { "de": "/zweitwohnung/changelog/", "en": "/zweitwohnung/en/changelog/" },
-      "aliases": { "/zweitwohnung/changelog/en/": "/zweitwohnung/en/changelog/" }
+      "locales": {
+        "de": "/zweitwohnung/changelog/",
+        "en": "/zweitwohnung/en/changelog/"
+      },
+      "aliases": {
+        "/zweitwohnung/changelog/en/": "/zweitwohnung/en/changelog/"
+      }
     },
     {
       "id": "ferienwohnung-home",
       "default": "de",
       "redirect": "automatic",
-      "locales": { "de": "/ferienwohnung/", "en": "/ferienwohnung/en/" },
+      "locales": {
+        "de": "/ferienwohnung/",
+        "en": "/ferienwohnung/en/"
+      },
       "aliases": {}
     },
     {
       "id": "ferienwohnung-support",
       "default": "de",
       "redirect": "automatic",
-      "locales": { "de": "/ferienwohnung/support/", "en": "/ferienwohnung/en/support/" },
+      "locales": {
+        "de": "/ferienwohnung/support/",
+        "en": "/ferienwohnung/en/support/"
+      },
       "aliases": {}
     },
     {
       "id": "ferienwohnung-changelog",
       "default": "de",
       "redirect": "automatic",
-      "locales": { "de": "/ferienwohnung/changelog/", "en": "/ferienwohnung/en/changelog/" },
+      "locales": {
+        "de": "/ferienwohnung/changelog/",
+        "en": "/ferienwohnung/en/changelog/"
+      },
       "aliases": {}
+    },
+    {
+      "id": "studio",
+      "default": "en",
+      "redirect": "manual",
+      "locales": {
+        "en": "/company/",
+        "de": "/de/company/"
+      },
+      "aliases": {},
+      "reviewed_source": {
+        "de": {
+          "language": "en",
+          "sha256": "1cbfdd2f1818c8f2b76b7605856b0602a07fdd2aebb64d0d2eb06628fa0ada2a"
+        }
+      }
+    },
+    {
+      "id": "support",
+      "default": "en",
+      "redirect": "manual",
+      "locales": {
+        "en": "/support/",
+        "de": "/de/support/"
+      },
+      "aliases": {},
+      "reviewed_source": {
+        "de": {
+          "language": "en",
+          "sha256": "40ddae3e36bf9e785d4db77f52083b3fb92c8d1341a776537409e6d6570562a0"
+        }
+      }
     }
   ]
 }

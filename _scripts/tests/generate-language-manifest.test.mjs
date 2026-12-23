@@ -27,7 +27,7 @@ for (const [name, mutate] of [
   ['duplicate path', (data) => { data.pages[1].locales.en = data.pages[0].locales.en; }],
   ['missing default', (data) => { data.pages[0].default = 'fr'; }],
   ['unsafe path', (data) => { data.pages[0].locales.en = '//other.example/'; }],
-  ['unsupported policy', (data) => { data.pages[0].redirect = 'manual'; }],
+  ['unsupported policy', (data) => { data.pages[0].redirect = 'unknown'; }],
 ]) {
   test(`rejects ${name} instead of generating an unsafe or misleading manifest`, () => {
     const data = structuredClone(registry);
@@ -35,6 +35,15 @@ for (const [name, mutate] of [
     assert.throws(() => generateManifest(data));
   });
 }
+
+test('manual studio pairs stay out of automatic Worker routing', async () => {
+  const generated = await import('data:text/javascript,' + encodeURIComponent(generateManifest(registry)));
+  for (const group of registry.pages.filter((page) => page.redirect === 'manual')) {
+    for (const path of Object.values(group.locales)) {
+      assert.equal(generated.PAGE_GROUPS.some((page) => Object.values(page.alt).includes(path)), false);
+    }
+  }
+});
 
 test('check mode rejects missing and stale output and accepts regenerated output', async (context) => {
   const root = await mkdtemp(join(tmpdir(), 'mathricks-manifest-'));

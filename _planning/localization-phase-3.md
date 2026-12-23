@@ -1,6 +1,6 @@
 # Phase 3: localization data, validation, and a German studio pilot
 
-Status: PR 1 implementation in progress following approval in chat. The German pilot pages and later rollout steps remain future work.
+Status: PR 1 merged. PR 2 adds draft German Studio/Support pilot pages with static language switches. Preference persistence and Worker route expansion remain PR 3 work. German pilot copy awaits human review before publication.
 
 ## Recommendation
 

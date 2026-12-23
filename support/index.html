@@ -1,48 +1,15 @@
 ---
-layout: null
+layout: localized-studio
+lang: en
+localization_id: support
+current: support
+title: "Support Center | Mathricks"
+description: "Mathricks Support Center. Contact us for product feedback, bug reports, and account questions. Reach dedicated support pages for each game."
+styles:
+  - /css/app-pages-common.css
+  - /support/styles.css
 ---
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description"
-    content="Mathricks Support Center. Contact us for product feedback, bug reports, and account questions. Reach dedicated support pages for each game." />
-  <link rel="canonical" href="https://mathricks.com/support/" />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="Support Center | Mathricks" />
-  <meta property="og:description" content="Contact Mathricks for product feedback, bug reports, and account questions. Dedicated support pages for each game." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://mathricks.com/support/" />
-  <meta property="og:site_name" content="Mathricks" />
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:site" content="@mathricks" />
-  <meta name="twitter:title" content="Support Center | Mathricks" />
-  <meta name="twitter:description" content="Contact Mathricks for product feedback, bug reports, and account questions." />
-
-  <title>Support Center | Mathricks</title>
-  <link rel="shortcut icon" href="../favicon.ico" type="image/x-icon">
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/frame.css">
-  <link rel="stylesheet" href="/css/app-pages-common.css">
-  <link rel="stylesheet" href="styles.css">
-  <!-- Mathricks Analytics (GA4 + click tracking) -->
-  <script src="/js/analytics.js"></script>
-  <script src="/js/consent.js"></script>
-  <script src="/js/theme-init.js"></script>
-  <script src="/js/theme.js" defer></script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-</head>
-
-<body>
-  {% include site-header.html current="support" %}
-
-  <main>
-    <section class="hero" aria-labelledby="hero-title">
+<section class="hero" aria-labelledby="hero-title">
       <div class="corner draw" aria-hidden="true"></div>
       <div class="corner-r animate-down draw-right delay" aria-hidden="true"></div>
       <div class="container hero-inner reveal">
@@ -129,11 +96,11 @@ layout: null
           <section class="support-group" aria-labelledby="support-property-documentation-heading">
             <h3 class="support-category" id="support-property-documentation-heading">Property Documentation</h3>
             <div class="support-grid">
-              <a class="card frame frame-hover frame-inside support-card support-card-zweitwohnung" href="/zweitwohnung/support/">
+              <a class="card frame frame-hover frame-inside support-card support-card-zweitwohnung" href="/zweitwohnung/en/support/">
                 <h3>Zweitwohnung</h3>
                 <p>Setup, expense records, PDF tax reports, CSV export, and privacy questions.</p>
               </a>
-              <a class="card frame frame-hover frame-inside support-card support-card-ferienwohnung" href="/ferienwohnung/support/">
+              <a class="card frame frame-hover frame-inside support-card support-card-ferienwohnung" href="/ferienwohnung/en/support/">
                 <h3>Ferienwohnung</h3>
                 <p>Purchases, backup, privacy, and app feedback.</p>
               </a>
@@ -148,22 +115,3 @@ layout: null
         <p class="thanks">Thanks for playing our games.</p>
       </div>
     </section>
-  </main>
-
-  <footer>
-    <div class="container footer-grid">
-      <a class="logo logo-muted" href="/" aria-label="Mathricks home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
-      <div class="links">
-        <a class="link" href="/">mathricks.com</a>
-      </div>
-    </div>
-    <div class="container legal">
-      © 2010-2026, Mathricks&trade;. All rights reserved.<br>
-      Contact: info [at] mathricks [dot] com
-    </div>
-  </footer>
-
-  <script src="/js/site.js"></script>
-</body>
-
-</html>

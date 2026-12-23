@@ -5,8 +5,20 @@
       <a class="logo" href="/" aria-label="{{ header_i18n.navigation.home | escape }}"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
       <nav class="nav-actions" aria-label="{{ header_i18n.navigation.primary | escape }}">
         {%- for item in site.data.navigation %}
-        <a class="btn" href="{{ item.path | escape }}"{% if include.current == item.id %} aria-current="page"{% endif %}>{{ header_i18n.navigation.items[item.id] | escape }}</a>
+        {%- assign navigation_target = item.path -%}
+        {%- assign navigation_language = item.source_lang -%}
+        {%- if item.page_id -%}
+          {%- assign navigation_group = site.data["localized-pages"].pages | where: "id", item.page_id | first -%}
+          {%- if navigation_group.locales[header_language] -%}
+            {%- assign navigation_target = navigation_group.locales[header_language] -%}
+            {%- assign navigation_language = header_language -%}
+          {%- endif -%}
+        {%- endif %}
+        <a class="btn" href="{{ navigation_target | escape }}"{% if navigation_language != header_language %} hreflang="{{ navigation_language | escape }}"{% endif %}{% if include.current == item.id %} aria-current="page"{% endif %}>{{ header_i18n.navigation.items[item.id] | escape }}{% if navigation_language != header_language %} <span class="destination-language">({{ header_i18n.language.english_only | escape }})</span>{% endif %}</a>
         {%- endfor %}
+        {%- if page.localization_id %}
+        {% include language-switch.html %}
+        {%- endif %}
         <button class="toggle" id="themeToggle" aria-label="{{ header_i18n.theme.toggle | escape }}"></button>
       </nav>
     </div>

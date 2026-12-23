@@ -1,6 +1,7 @@
 // Generated from _data/localized-pages.json. Do not edit by hand.
 // Run: node _scripts/generate-language-manifest.mjs
 // Aliases stay with GitHub Pages; only canonical paths enter the Worker.
+// Manual-selection groups remain static and are not routed through this Worker.
 export const PAGE_GROUPS = [
   {
     "default": "de",

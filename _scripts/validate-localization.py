@@ -2,6 +2,7 @@
 """Validate localization data and published HTML using only the standard library."""
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -68,6 +69,26 @@ def page_file(root, path):
     return root / (path.lstrip("/") + "index.html" if path.endswith("/") else path.lstrip("/"))
 
 
+def pilot_source(path):
+    text = path.read_text(encoding="utf-8")
+    match = re.fullmatch(r"---\n(.*?)\n---\n(.*)", text, re.DOTALL)
+    require(match, f"Missing pilot front matter: {path}")
+    fields = {}
+    for key in ["lang", "localization_id", "current", "title", "description"]:
+        value = re.search(rf"^{key}: (.+)$", match[1], re.MULTILINE)
+        require(value, f"Missing pilot metadata {key}: {path}")
+        fields[key] = json.loads(value[1]) if key in ["title", "description"] else value[1]
+        require(isinstance(fields[key], str) and fields[key].strip(), f"Invalid pilot metadata {key}: {path}")
+    return fields, match[2]
+
+
+def source_hash(root, group):
+    fields, body = pilot_source(page_file(root, group["locales"][group["default"]]))
+    content = {"title": fields["title"], "description": fields["description"],
+               "body": re.sub(r"\s+", " ", body).strip()}
+    return hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 def validate_data(root):
     registry = read_json(root / "_data/localized-pages.json")
     require(isinstance(registry, dict) and registry.get("version") == 1, "Unsupported registry version")
@@ -91,7 +112,7 @@ def validate_data(root):
         require(isinstance(identity, str) and ID.fullmatch(identity) and identity not in ids,
                 f"Invalid or duplicate page ID: {identity}")
         ids.add(identity)
-        require(page.get("redirect") == "automatic", f"Unsupported Worker redirect policy: {identity}")
+        require(page.get("redirect") in ["automatic", "manual"], f"Unsupported redirect policy: {identity}")
         locales = page.get("locales")
         require(isinstance(locales, dict) and set(locales) == LANGUAGES,
                 f"Unknown or missing languages: {identity}")
@@ -105,6 +126,16 @@ def validate_data(root):
             require(source.is_file(), f"Unpublished page: {path}")
         for alias, target in aliases.items():
             require(target in locales.values(), f"Alias target is not a canonical locale: {alias}")
+        if page["redirect"] == "manual":
+            for language, path in locales.items():
+                fields, _ = pilot_source(page_file(root, path))
+                require(fields["lang"] == language and fields["localization_id"] == identity,
+                        f"Incorrect pilot identity: {path}")
+            reviews = page.get("reviewed_source", {})
+            require(set(reviews) == set(locales) - {page["default"]}, f"Missing translation source review: {identity}")
+            for review in reviews.values():
+                require(review.get("language") == page["default"] and review.get("sha256") == source_hash(root, page),
+                        f"Stale translation source review: {identity}")
 
     dictionaries = {}
     expected_keys = None
@@ -130,6 +161,8 @@ def validate_data(root):
         nav_ids.add(identity)
         require(item.get("source_lang") == "en", f"Navigation destination must be explicitly English: {identity}")
         require(page_file(root, item.get("path")).is_file(), f"Missing navigation destination: {identity}")
+        if "page_id" in item:
+            require(item["page_id"] in ids, f"Unknown navigation page ID: {identity}")
     for language, dictionary in dictionaries.items():
         require(set(dictionary["navigation"].get("items", {})) == nav_ids,
                 f"Navigation label mismatch: {language}")
@@ -140,6 +173,11 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__(convert_charrefs=True)
         self.lang = None
+        self.identity, self.title, self.ui_json = None, "", ""
+        self.meta = {}
+        self.references = []
+        self._title = self._ui = False
+        self.ui_payloads = 0
         self.canonicals, self.alternates, self.switches, self.refreshes = [], [], [], []
         self.primary_navs, self.nav_links, self.theme_controls = 0, [], 0
         self._nav = False
@@ -150,8 +188,20 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag in ["script", "img"] and attrs.get("src"):
+            self.references.append(attrs["src"])
+        if tag == "link" and "stylesheet" in attrs.get("rel", "").split():
+            self.references.append(attrs.get("href", ""))
         if tag == "html":
             self.lang = attrs.get("lang")
+            self.identity = attrs.get("data-localization-id")
+        if tag == "title":
+            self._title = True
+        if tag == "meta" and (attrs.get("name") or attrs.get("property")):
+            self.meta[attrs.get("name") or attrs.get("property")] = attrs.get("content")
+        if tag == "script" and attrs.get("id") == "mathricks-ui-strings":
+            self._ui = True
+            self.ui_payloads += 1
         if tag == "link":
             rel = attrs.get("rel", "").split()
             if "canonical" in rel:
@@ -174,10 +224,18 @@ class Page(HTMLParser):
             self.theme_controls += 1
 
     def handle_data(self, data):
+        if self._title:
+            self.title += data
+        if self._ui:
+            self.ui_json += data
         if self._link is not None:
             self._link["text"] += data
 
     def handle_endtag(self, tag):
+        if tag == "title":
+            self._title = False
+        if tag == "script":
+            self._ui = False
         if tag == "a":
             self._link = None
         if tag == "nav":
@@ -190,7 +248,7 @@ def parse_page(root, path):
     return Page(source)
 
 
-def validate_published_pairs(root, registry):
+def validate_published_pairs(root, registry, source=False):
     origin = registry["origin"]
     try:
         sitemap = ET.parse(root / "sitemap.xml")
@@ -206,8 +264,15 @@ def validate_published_pairs(root, registry):
         expected = {language: origin + path for language, path in group["locales"].items()}
         expected["x-default"] = expected[group["default"]]
         for language, path in group["locales"].items():
-            page = parse_page(root, path)
             url = expected[language]
+            require(url in entries, f"Missing sitemap URL: {path}")
+            alternates = [(link.get("hreflang"), link.get("href"))
+                          for link in entries[url].findall("x:link", ns)]
+            require(len(alternates) == len(expected) and dict(alternates) == expected,
+                    f"Incorrect sitemap alternates: {path}")
+            if source and page_file(root, path).read_text(encoding="utf-8").startswith("---\n"):
+                continue  # Generated metadata is validated after the real Jekyll build.
+            page = parse_page(root, path)
             require(page.lang == language, f"Incorrect html lang: {path}")
             require(page.canonicals == [url], f"Incorrect or duplicate canonical: {path}")
             require(len(page.alternates) == len(expected) and dict(page.alternates) == expected,
@@ -221,15 +286,11 @@ def validate_published_pairs(root, registry):
                 target = urlsplit(urljoin(url, switch.get("href", "")))
                 require(target.scheme + "://" + target.netloc == origin
                         and target.path == group["locales"][choice]
-                        and parse_qs(target.query, keep_blank_values=True) == {"lang": [choice]} and not target.fragment
+                        and parse_qs(target.query, keep_blank_values=True) ==
+                        ({"lang": [choice]} if group["redirect"] == "automatic" else {}) and not target.fragment
                         and switch.get("hreflang") == choice, f"Incorrect language switch target: {path}")
                 require(switch.get("aria-current") == ("page" if choice == language else None),
                         f"Incorrect active language: {path}")
-            require(url in entries, f"Missing sitemap URL: {path}")
-            alternates = [(link.get("hreflang"), link.get("href"))
-                          for link in entries[url].findall("x:link", ns)]
-            require(len(alternates) == len(expected) and dict(alternates) == expected,
-                    f"Incorrect sitemap alternates: {path}")
         for alias, target in group["aliases"].items():
             page = parse_page(root, alias)
             require(page.canonicals == [origin + target], f"Incorrect alias canonical: {alias}")
@@ -239,7 +300,24 @@ def validate_published_pairs(root, registry):
                     f"Incorrect alias redirect: {alias}")
 
 
-def validate_shared_headers(source, site, dictionaries, navigation):
+def validate_header(page, current, dictionaries, navigation, registry, path):
+    require(page.lang in dictionaries, f"Unknown shared-header page language: {path}")
+    require(page.primary_navs == 1 and page.theme_controls == 1, f"Duplicate or missing header controls: {path}")
+    require(len(page.nav_links) == len(navigation), f"Missing primary navigation links: {path}")
+    groups = {group["id"]: group for group in registry["pages"]}
+    for item, link in zip(navigation, page.nav_links):
+        group = groups.get(item.get("page_id"))
+        target = group["locales"].get(page.lang) if group else None
+        label = dictionaries[page.lang]["navigation"]["items"][item["id"]]
+        if target is None and item["source_lang"] != page.lang:
+            label += " (" + dictionaries[page.lang]["language"]["english_only"] + ")"
+            require(link.get("hreflang") == item["source_lang"], f"Missing destination language: {path}")
+        require(link.get("href") == (target or item["path"]) and link["text"].strip() == label
+                and link.get("aria-current") == ("page" if current == item["id"] else None),
+                f"Incorrect primary navigation item {item['id']}: {path}")
+
+
+def validate_shared_headers(source, site, dictionaries, navigation, registry):
     for path in source.rglob("*.html"):
         if any(part.startswith(("_", ".")) for part in path.relative_to(source).parts):
             continue
@@ -253,25 +331,38 @@ def validate_shared_headers(source, site, dictionaries, navigation):
         output = site / path.relative_to(source)
         require(output.is_file(), f"Missing shared-header output: {path.relative_to(source)}")
         page = Page(output)
-        require(page.lang in dictionaries, f"Unknown shared-header page language: {path}")
-        require(page.primary_navs == 1 and page.theme_controls == 1, f"Duplicate or missing header controls: {path}")
-        require(len(page.nav_links) == len(navigation), f"Missing primary navigation links: {path}")
-        for item, link in zip(navigation, page.nav_links):
-            require(link.get("href") == item["path"]
-                    and link["text"] == dictionaries[page.lang]["navigation"]["items"][item["id"]]
-                    and link.get("aria-current") == ("page" if current == item["id"] else None),
-                    f"Incorrect primary navigation item {item['id']}: {path}")
+        validate_header(page, current, dictionaries, navigation, registry, path)
+    for group in registry["pages"]:
+        if group["redirect"] != "manual":
+            continue
+        for language, path in group["locales"].items():
+            page = parse_page(site, path)
+            fields, _ = pilot_source(page_file(source, path))
+            require(page.identity == group["id"], f"Missing pilot page identity: {path}")
+            require(page.title == fields["title"] and all(page.meta.get(key) == value for key, value in {
+                "description": fields["description"], "og:title": fields["title"],
+                "og:description": fields["description"], "og:url": registry["origin"] + path,
+                "twitter:title": fields["title"], "twitter:description": fields["description"],
+            }.items()), f"Incorrect localized metadata: {path}")
+            require(page.ui_payloads == 1 and json.loads(page.ui_json) == dictionaries[language],
+                    f"Incorrect localized runtime strings: {path}")
+            for reference in page.references:
+                target = urlsplit(urljoin(registry["origin"] + path, reference))
+                if target.scheme + "://" + target.netloc == registry["origin"]:
+                    resource = site / target.path.lstrip("/")
+                    require(resource.is_file(), f"Missing pilot asset {reference}: {path}")
+            validate_header(page, fields["current"], dictionaries, navigation, registry, path)
 
 
 def validate(root, site=None):
     registry, dictionaries, navigation = validate_data(root)
-    validate_published_pairs(root, registry)
+    validate_published_pairs(root, registry, source=True)
     if site is not None:
         require(site.is_dir(), f"Missing built site: {site}")
-        for directory in ["_data", "_scripts", "_planning", "_includes", "edge"]:
+        for directory in ["_data", "_scripts", "_planning", "_includes", "_layouts", "edge"]:
             require(not (site / directory).exists(), f"Internal files were published: {directory}")
         validate_published_pairs(site, registry)
-        validate_shared_headers(root, site, dictionaries, navigation)
+        validate_shared_headers(root, site, dictionaries, navigation, registry)
     return len(registry["pages"])
 
 
@@ -279,10 +370,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--site", type=Path, help="Also validate a built Jekyll site")
+    parser.add_argument("--source-hash", help="Print a pilot's English source hash after reviewing its translation")
     args = parser.parse_args()
     try:
+        if args.source_hash:
+            registry = read_json(args.root / "_data/localized-pages.json")
+            group = next((p for p in registry["pages"] if p["id"] == args.source_hash), None)
+            require(group and group["redirect"] == "manual", "Unknown pilot page ID")
+            print(source_hash(args.root, group))
+            return 0
         count = validate(args.root.resolve(), args.site.resolve() if args.site else None)
-    except (ValidationError, KeyError, TypeError, OSError) as error:
+    except (ValidationError, KeyError, TypeError, OSError, json.JSONDecodeError) as error:
         print(f"Localization validation failed: {error}", file=sys.stderr)
         return 1
     print(f"Validated en/de dictionaries, navigation, {count} page pairs, aliases, and sitemap"

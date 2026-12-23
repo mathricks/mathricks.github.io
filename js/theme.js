@@ -2,6 +2,20 @@
   const THEME_KEY = 'theme';
   const STANDARD_THEME_KEY = 'standardTheme';
   const BW_STYLE_ID = 'mathricks-bw-theme-style';
+  const themeCopy = {
+    dark: 'Switch to dark theme', light: 'Switch to light theme',
+    bw_dark: 'Switch black and white theme to dark mode',
+    bw_light: 'Switch black and white theme to light mode',
+    bw_toggle: 'Toggle black and white theme', bw_on: 'Turn on black and white theme',
+    bw_off: 'Turn off black and white theme', bw_title: 'Black and white theme'
+  };
+  try {
+    const payload = document.getElementById('mathricks-ui-strings');
+    const translated = payload && JSON.parse(payload.textContent).theme;
+    for (const key of Object.keys(themeCopy)) {
+      if (translated && typeof translated[key] === 'string' && translated[key].trim()) themeCopy[key] = translated[key];
+    }
+  } catch { /* Unmigrated pages retain the existing English labels. */ }
 
   const BW_CSS = `
 .bw-toggle {
@@ -291,9 +305,9 @@ html[data-theme="bw"] canvas {
       bwToggle.id = 'bwThemeToggle';
       bwToggle.type = 'button';
       bwToggle.className = `${toggle.className || 'toggle'} bw-toggle`.trim();
-      bwToggle.setAttribute('aria-label', 'Toggle black and white theme');
+      bwToggle.setAttribute('aria-label', themeCopy.bw_toggle);
       bwToggle.setAttribute('aria-pressed', 'false');
-      bwToggle.title = 'Black and white theme';
+      bwToggle.title = themeCopy.bw_title;
       bwToggle.textContent = '';
       toggle.insertAdjacentElement('afterend', bwToggle);
     }
@@ -337,17 +351,17 @@ html[data-theme="bw"] canvas {
       toggle.textContent = standardTheme === 'light' ? '🌙' : '☀️';
       toggle.setAttribute('aria-label', normalized === 'bw'
         ? standardTheme === 'light'
-          ? 'Switch black and white theme to dark mode'
-          : 'Switch black and white theme to light mode'
+          ? themeCopy.bw_dark
+          : themeCopy.bw_light
         : standardTheme === 'light'
-          ? 'Switch to dark theme'
-          : 'Switch to light theme');
+          ? themeCopy.dark
+          : themeCopy.light);
 
       if (bwToggle) {
         bwToggle.classList.toggle('is-active', normalized === 'bw');
         bwToggle.setAttribute('aria-pressed', normalized === 'bw' ? 'true' : 'false');
-        bwToggle.setAttribute('aria-label', normalized === 'bw' ? 'Turn off black and white theme' : 'Turn on black and white theme');
-        bwToggle.title = normalized === 'bw' ? 'Turn off black and white theme' : 'Black and white theme';
+        bwToggle.setAttribute('aria-label', normalized === 'bw' ? themeCopy.bw_off : themeCopy.bw_on);
+        bwToggle.title = normalized === 'bw' ? themeCopy.bw_off : themeCopy.bw_title;
       }
 
       localStorage.setItem(THEME_KEY, normalized);
