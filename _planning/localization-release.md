@@ -95,5 +95,27 @@ exposed secret through the private incident process.
 
 ## PR 4 verification
 
-Results are recorded here after the final build and regression pass. Branch-rule
-enforcement is verified in repository settings, not inferred from passing CI.
+- 73 tests pass: 33 validator, 9 generator and 31 Worker tests. Generated files,
+  browser-script syntax and the real Jekyll/built-output checks pass.
+- All 84 non-redirect HTML pages fit at 320px and 1440px (168 page/width checks).
+  The legacy redirect alias reaches its registered English destination.
+- All eight language pairs pass both switch directions at both widths. The four
+  pilots also fit at 390px/768px with both switches visible.
+- Forty saved-preference/manual-URL/app-entry browser checks pass. The production
+  HTTP routing matrix passes 42 checks without changing production settings.
+- German consent, theme labels, and keyboard language selection pass. With
+  JavaScript disabled in Chrome and preference cookies discarded by the local
+  test origin, all four pilot translations remain visible and both switch
+  directions complete without bouncing at 320px/1440px.
+- Regression found and fixed a pilot reveal-animation issue when scripts are
+  disabled. Comparing 206 built files limits intentional differences to the four
+  pilot HTML fallbacks; the theme's revision-based CSS cache key is normalized
+  for comparison. No other published output changes.
+- Browser coverage uses resized Chrome viewports, not physical devices. No
+  Worker or site deployment was performed while preparing this PR.
+
+Repository enforcement configuration is prepared with the exact check name,
+GitHub Actions as its source, strict up-to-date checking and administrator bypass
+disabled. Saving it is pending GitHub's verification prompt. It must be saved and
+reopened to verify enforcement before this PR is marked complete; passing CI is
+not proof that the setting is active.

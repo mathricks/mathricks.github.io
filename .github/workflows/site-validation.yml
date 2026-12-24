@@ -38,6 +38,13 @@ jobs:
           node --test _scripts/tests/*.test.mjs
           npm test --prefix edge/language-redirect
 
+      - name: Check browser script syntax
+        run: |
+          node --check js/theme.js
+          node --check js/theme-init.js
+          node --check js/consent.js
+          node --check js/site.js
+
       - name: Build with GitHub Pages
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:

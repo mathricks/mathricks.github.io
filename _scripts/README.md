@@ -64,7 +64,7 @@ human review. German pilot copy must be reviewed before publication.
 
 CI runs the structural checks on every PR and merge-group check. Refactors that promise identical
 published output should also put `[no-output-change]` in the PR title to enable
-the full base/head Jekyll comparison. The main-branch protection rule requires the stable
+the full base/head Jekyll comparison. The main-branch protection rule must require the stable
 `Localization validation` check from GitHub Actions. See the
 [release runbook](../_planning/localization-release.md) for enforcement verification,
 regression coverage, deployment order and rollback.
