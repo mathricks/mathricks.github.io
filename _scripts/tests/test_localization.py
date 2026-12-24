@@ -1,4 +1,5 @@
 import importlib.util
+from html import escape
 import json
 import shutil
 import tempfile
@@ -27,9 +28,38 @@ class LocalizationTests(unittest.TestCase):
         for item in json.loads((self.root / "_data/navigation.json").read_text()):
             target = localization.page_file(self.root, item["path"])
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text('<html lang="en"><body>Fixture</body></html>')
+            if not target.exists():
+                target.write_text('<html lang="en"><body>Fixture</body></html>')
         shutil.copyfile(ROOT / "sitemap.xml", self.root / "sitemap.xml")
         shutil.copytree(self.root, self.site, ignore=shutil.ignore_patterns("_data"))
+        dictionaries = {lang: json.loads((self.root / f"_data/i18n/{lang}.json").read_text()) for lang in ["en", "de"]}
+        navigation = json.loads((self.root / "_data/navigation.json").read_text())
+        groups = {g["id"]: g for g in registry["pages"]}
+        for group in registry["pages"]:
+            if group["redirect"] != "manual":
+                continue
+            for language, path in group["locales"].items():
+                fields, _ = localization.pilot_source(localization.page_file(self.root, path))
+                url = registry["origin"] + path
+                expected = {**group["locales"], "x-default": group["locales"][group["default"]]}
+                alternates = ''.join(f'<link rel="alternate" hreflang="{lang}" href="{registry["origin"] + target}">' for lang, target in expected.items())
+                meta = {"description": fields["description"], "og:title": fields["title"], "og:description": fields["description"], "og:url": url, "twitter:title": fields["title"], "twitter:description": fields["description"]}
+                metadata = ''.join(f'<meta name="{key}" content="{escape(value, quote=True)}">' for key, value in meta.items())
+                links = ''
+                for item in navigation:
+                    dest = groups.get(item.get("page_id"), {}).get("locales", {}).get(language)
+                    label = dictionaries[language]["navigation"]["items"][item["id"]]
+                    attrs = ''
+                    if dest is None and language != item["source_lang"]:
+                        attrs += ' hreflang="en"'
+                        label += ' (' + dictionaries[language]["language"]["english_only"] + ')'
+                    if item["id"] == fields["current"]:
+                        attrs += ' aria-current="page"'
+                    links += f'<a href="{dest or item["path"]}"{attrs}>{label}</a>'
+                switches = ''.join(f'<a class="language-option" href="{target}" lang="{lang}" hreflang="{lang}"' + (' aria-current="page"' if lang == language else '') + f'>{lang.upper()}</a>' for lang, target in group["locales"].items())
+                page = f'<html lang="{language}" data-localization-id="{group["id"]}"><head><title>{escape(fields["title"])}</title><link rel="canonical" href="{url}">{alternates}{metadata}<script id="mathricks-ui-strings" type="application/json">{json.dumps(dictionaries[language])}</script></head><body><nav class="nav-actions" aria-label="Primary">{links}{switches}<button id="themeToggle"></button></nav></body></html>'
+                localization.page_file(self.site, path).write_text(page)
+
 
     def change_json(self, path, mutate):
         target = self.root / path
@@ -42,7 +72,7 @@ class LocalizationTests(unittest.TestCase):
             localization.validate(self.root, self.site)
 
     def test_existing_pages_and_built_site_are_valid(self):
-        self.assertEqual(localization.validate(self.root, self.site), 6)
+        self.assertEqual(localization.validate(self.root, self.site), 8)
 
     def test_unknown_language(self):
         self.change_json("_data/localized-pages.json", lambda d: d["languages"].append("fr"))
@@ -121,20 +151,53 @@ class LocalizationTests(unittest.TestCase):
         self.assert_invalid("Internal files were published")
 
     def test_shared_header_active_item(self):
-        source = self.root / "support/index.html"
-        source.write_text('{% include site-header.html current="support" %}')
+        source = self.root / "apps.html"
+        source.write_text('{% include site-header.html current="apps" %}')
         items = json.loads((self.root / "_data/navigation.json").read_text())
         labels = json.loads((self.root / "_data/i18n/en.json").read_text())["navigation"]["items"]
         links = ''.join(f'<a href="{item["path"]}"' +
-                        (' aria-current="page"' if item["id"] == "support" else '') +
+                        (' aria-current="page"' if item["id"] == "apps" else '') +
                         f'>{labels[item["id"]]}</a>' for item in items)
-        page = self.site / "support/index.html"
+        page = self.site / "apps.html"
         html = '<html lang="en"><nav class="nav-actions" aria-label="Primary">' + links + \
                '</nav><button id="themeToggle"></button></html>'
         page.write_text(html)
-        self.assertEqual(localization.validate(self.root, self.site), 6)
+        self.assertEqual(localization.validate(self.root, self.site), 8)
         page.write_text(html.replace(' aria-current="page"', ''))
-        self.assert_invalid("Incorrect primary navigation item support")
+        self.assert_invalid("Incorrect primary navigation item apps")
+
+    def test_stale_translation_source_hash(self):
+        source = self.root / "company/index.html"
+        source.write_text(source.read_text() + "<p>New source copy.</p>")
+        self.assert_invalid("Stale translation source review")
+
+    def test_missing_translation_source_review(self):
+        self.change_json("_data/localized-pages.json", lambda d: d["pages"][-1].update({"reviewed_source": {}}))
+        self.assert_invalid("Missing translation source review")
+
+    def test_static_pilot_switch_has_no_preference_query(self):
+        page = self.site / "company/index.html"
+        page.write_text(page.read_text().replace('href="/de/company/" lang="de"', 'href="/de/company/?lang=de" lang="de"'))
+        self.assert_invalid("language switch target")
+
+    def test_wrong_localized_title(self):
+        page = self.site / "de/company/index.html"
+        page.write_text(page.read_text().replace('<title>Studio | Mathricks</title>', '<title>Wrong title</title>'))
+        self.assert_invalid("Incorrect localized metadata")
+
+    def test_runtime_dictionary_cannot_drift(self):
+        page = self.site / "de/company/index.html"
+        page.write_text(page.read_text().replace('"toggle": "Hell- oder Dunkelmodus wechseln"', '"toggle": "Wrong label"'))
+        self.assert_invalid("Incorrect localized runtime strings")
+
+    def test_internal_layouts_are_not_published(self):
+        (self.site / "_layouts").mkdir()
+        self.assert_invalid("Internal files were published")
+
+    def test_missing_pilot_asset(self):
+        page = self.site / "de/company/index.html"
+        page.write_text(page.read_text() + '<script src="/missing.js"></script>')
+        self.assert_invalid("Missing pilot asset")
 
 
 if __name__ == "__main__":

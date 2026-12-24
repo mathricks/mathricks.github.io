@@ -21,6 +21,8 @@ Pages are registered in [`../../_data/localized-pages.json`](../../_data/localiz
 repository root, run `node _scripts/generate-language-manifest.mjs` after editing
 it. `--check` detects missing or stale generated output. The localization
 validator checks the registry against page `hreflang` tags and `sitemap.xml`.
+The Studio/Support pilot groups use manual selection through static URLs and are
+intentionally excluded from this Worker's generated groups and routes.
 
 ## Security properties
 

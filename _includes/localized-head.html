@@ -1,0 +1,16 @@
+{%- assign localized_group = site.data["localized-pages"].pages | where: "id", page.localization_id | first -%}
+{%- assign canonical_url = site.data["localized-pages"].origin | append: localized_group.locales[page.lang] -%}
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ canonical_url | escape }}">
+  {% for locale in localized_group.locales %}<link rel="alternate" hreflang="{{ locale[0] | escape }}" href="{{ site.data["localized-pages"].origin | append: locale[1] | escape }}">
+  {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ site.data["localized-pages"].origin | append: localized_group.locales[localized_group.default] | escape }}">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ canonical_url | escape }}">
+  <meta property="og:site_name" content="Mathricks">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@mathricks">
+  <meta name="twitter:title" content="{{ page.title | escape }}">
+  <meta name="twitter:description" content="{{ page.description | escape }}">

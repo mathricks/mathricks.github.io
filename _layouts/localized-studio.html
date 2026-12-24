@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | escape }}" data-localization-id="{{ page.localization_id | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% include localized-head.html %}
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/frame.css">
+  {% for stylesheet in page.styles %}<link rel="stylesheet" href="{{ stylesheet | escape }}">
+  {% endfor %}<link rel="stylesheet" href="/css/localization.css">
+  {% include ui-strings.html %}
+  <script src="/js/analytics.js"></script>
+  <script src="/js/consent.js"></script>
+  <script src="/js/theme-init.js"></script>
+  <script src="/js/theme.js" defer></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="localized-studio">
+  {% include site-header.html current=page.current %}
+  <main>
+{{ content }}
+  </main>
+  {% include site-footer.html %}
+  <script src="/js/site.js"></script>
+</body>
+</html>

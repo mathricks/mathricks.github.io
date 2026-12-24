@@ -5,6 +5,7 @@ Run from the repository root with Node 18+ and Python 3.9+; no package installat
 ```sh
 python3 _scripts/validate-localization.py
 node _scripts/generate-language-manifest.mjs --check
+python3 _scripts/update-localized-sitemap.py --check
 python3 -m unittest discover -s _scripts/tests -p 'test_*.py'
 node --test _scripts/tests/*.test.mjs
 npm test --prefix edge/language-redirect
@@ -19,32 +20,45 @@ python3 _scripts/validate-localization.py --site _site
 `_data/localized-pages.json` is the canonical registry. Each record has a stable
 `id`, `default` language, `redirect` policy, `locales` map of published canonical
 paths, and an `aliases` map from legacy URLs to that record's canonical targets.
-Only the existing six German/English pairs are registered. English-only studio
-navigation destinations remain explicit in `_data/navigation.json`; they are not
-advertised as translated pages.
+Eight German/English pairs are registered: six automatic app pairs and two manual
+Studio/Support pilot pairs. Navigation items with a `page_id` resolve their target
+from this registry. Other destinations remain explicitly English-only.
 
 After editing the registry, regenerate and commit the Worker artifact:
 
 ```sh
 node _scripts/generate-language-manifest.mjs
+python3 _scripts/update-localized-sitemap.py
 ```
 
-The generated manifest contains only canonical paths. Legacy aliases retain
-their existing static redirects. Both tools deliberately reject redirect modes
-other than `automatic` until a later PR implements and tests that policy in the
-Worker. Do not register a new policy before the runtime supports it.
+The generated manifest contains only canonical paths of automatic app groups.
+Manual studio groups stay outside Worker routing and switch through ordinary
+static URLs. Legacy aliases retain their existing static redirects. Any other
+redirect policy is rejected. PR 3 will add preference persistence for the pilots;
+this pilot does not add Worker routes or change the six app groups.
 
 The dictionaries under `_data/i18n` contain plain text, with identical key sets.
-The shared header now reads navigation labels from them. Other strings are staged
-for the pilot; this change does not add translated studio pages or change the
-runtime theme/consent scripts. Existing pages without a front-matter `lang`
-continue using the English header.
+The shared header reads navigation labels from them. Pilot pages serialize their
+dictionary as escaped JSON for the theme and consent scripts. Those scripts use
+plain text for translated labels and retain their English fallback on unmigrated
+pages. Existing consent storage and analytics gating are unchanged.
 
-The source validator checks current static page pairs and their sitemap and
-alias metadata. The built-site validator additionally checks rendered shared
-headers, active navigation, and exclusion of internal source directories. Extend
-the source checks when introducing templated pilot pages; the built output is
-always the authority for generated metadata.
+The source validator checks static page pairs, pilot identity and source-review
+hashes, sitemap entries, and aliases. The built-site validator additionally checks
+rendered headers, pilot SEO/runtime dictionaries, assets, and internal-file
+exclusions. Generated metadata is checked after the real Jekyll build.
+
+After reviewing a German translation against changed English copy, print its
+current source hash and update that group's `reviewed_source.de.sha256`:
+
+```sh
+python3 _scripts/validate-localization.py --source-hash studio
+python3 _scripts/validate-localization.py --source-hash support
+```
+
+The hash covers normalized English page content plus title/description. It
+detects stale source baselines; it does not prove translation quality or replace
+human review. German pilot copy must be reviewed before publication.
 
 CI runs the structural checks on every PR. Refactors that promise identical
 published output should also put `[no-output-change]` in the PR title to enable

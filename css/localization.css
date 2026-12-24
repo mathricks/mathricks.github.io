@@ -1,0 +1,62 @@
+/* Shared controls for the localized Studio and Support pilot. */
+.localized-studio .container.nav {
+  height: auto;
+  min-height: 64px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.localized-studio .nav .nav-actions {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.localized-studio .language-switch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+
+.localized-studio .language-option {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.localized-studio .language-option[aria-current="page"] {
+  background: var(--accent);
+  color: var(--accent-contrast, #14212b);
+}
+
+.localized-studio .destination-language {
+  font-size: .75em;
+  opacity: .8;
+}
+
+.localized-studio .card > .destination-language {
+  display: block;
+  margin-top: 12px;
+}
+
+.localized-studio .links {
+  flex-wrap: wrap;
+}
+
+.localized-studio main {
+  overflow-wrap: anywhere;
+}
+
+/* Leave room for the wrapped sticky header when following section links. */
+.localized-studio main [id] {
+  scroll-margin-top: 200px;
+}

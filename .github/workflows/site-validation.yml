@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 _scripts/validate-localization.py
           node _scripts/generate-language-manifest.mjs --check
+          python3 _scripts/update-localized-sitemap.py --check
 
       - name: Test validation failures and Worker compatibility
         run: |
@@ -40,3 +41,11 @@ jobs:
 
       - name: Validate built localization and internal-file exclusions
         run: python3 _scripts/validate-localization.py --site _site
+
+      - name: Save review-only site preview
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site-preview
+          path: _site/
+          include-hidden-files: true
+          retention-days: 7

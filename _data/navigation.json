@@ -1,7 +1,29 @@
 [
-  { "id": "games", "path": "/games.html", "source_lang": "en" },
-  { "id": "apps", "path": "/apps.html", "source_lang": "en" },
-  { "id": "notes", "path": "/blog/", "source_lang": "en" },
-  { "id": "studio", "path": "/company/", "source_lang": "en" },
-  { "id": "support", "path": "/support/", "source_lang": "en" }
+  {
+    "id": "games",
+    "path": "/games.html",
+    "source_lang": "en"
+  },
+  {
+    "id": "apps",
+    "path": "/apps.html",
+    "source_lang": "en"
+  },
+  {
+    "id": "notes",
+    "path": "/blog/",
+    "source_lang": "en"
+  },
+  {
+    "id": "studio",
+    "path": "/company/",
+    "source_lang": "en",
+    "page_id": "studio"
+  },
+  {
+    "id": "support",
+    "path": "/support/",
+    "source_lang": "en",
+    "page_id": "support"
+  }
 ]

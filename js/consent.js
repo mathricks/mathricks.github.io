@@ -5,6 +5,20 @@
     'use strict';
 
     var STORAGE_KEY = 'cookie-consent';
+    var consentCopy = {
+        label: 'Cookie consent', message: 'Optional analytics load only after consent.',
+        privacy: 'Privacy details', reject: 'Opt out', accept: 'Allow analytics'
+    };
+    var uiStrings = null;
+    try {
+        var payload = document.getElementById('mathricks-ui-strings');
+        uiStrings = payload && JSON.parse(payload.textContent);
+        Object.keys(consentCopy).forEach(function (key) {
+            if (uiStrings && uiStrings.consent && typeof uiStrings.consent[key] === 'string' && uiStrings.consent[key].trim()) {
+                consentCopy[key] = uiStrings.consent[key];
+            }
+        });
+    } catch (error) { /* Unmigrated pages retain their English banner. */ }
     var existingChoice = localStorage.getItem(STORAGE_KEY);
 
     function clearAnalyticsCookies() {
@@ -104,18 +118,36 @@
     var banner = document.createElement('div');
     banner.className = 'cookie-banner';
     banner.setAttribute('role', 'dialog');
-    banner.setAttribute('aria-label', 'Cookie consent');
+    banner.setAttribute('aria-label', consentCopy.label);
     var appWithOwnPolicy = window.location.pathname.match(/^\/(zweitwohnung|ferienwohnung)\//);
     var privacyHref = appWithOwnPolicy
         ? '/' + appWithOwnPolicy[1] + '/privacy/#website-privacy'
         : '/company/privacy-policy.html';
-    banner.innerHTML =
-        '<span class="cookie-banner__text">Optional analytics load only after consent. ' +
-        '<a href="' + privacyHref + '">Privacy details</a>.</span>' +
-        '<div class="cookie-banner__actions">' +
-        '<button class="cookie-banner__btn" data-consent="rejected">Opt out</button>' +
-        '<button class="cookie-banner__btn cookie-banner__btn--accept" data-consent="accepted">Allow analytics</button>' +
-        '</div>';
+    var bannerText = document.createElement('span');
+    bannerText.className = 'cookie-banner__text';
+    bannerText.appendChild(document.createTextNode(consentCopy.message + ' '));
+    var privacyLink = document.createElement('a');
+    privacyLink.href = privacyHref;
+    privacyLink.textContent = consentCopy.privacy;
+    if (uiStrings && uiStrings.language && typeof uiStrings.language.english_only === 'string'
+        && document.documentElement.lang === 'de') {
+        privacyLink.hreflang = 'en';
+        privacyLink.textContent += ' (' + uiStrings.language.english_only + ')';
+    }
+    bannerText.appendChild(privacyLink);
+    bannerText.appendChild(document.createTextNode('.'));
+    var actions = document.createElement('div');
+    actions.className = 'cookie-banner__actions';
+    ['rejected', 'accepted'].forEach(function (choice) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'cookie-banner__btn' + (choice === 'accepted' ? ' cookie-banner__btn--accept' : '');
+        button.setAttribute('data-consent', choice);
+        button.textContent = consentCopy[choice === 'accepted' ? 'accept' : 'reject'];
+        actions.appendChild(button);
+    });
+    banner.appendChild(bannerText);
+    banner.appendChild(actions);
 
     function dismiss(choice) {
         localStorage.setItem(STORAGE_KEY, choice);

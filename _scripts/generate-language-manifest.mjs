@@ -22,8 +22,7 @@ export function generateManifest(registry) {
       throw new Error(`Invalid or duplicate page ID: ${page.id}`);
     }
     ids.add(page.id);
-    // Fail closed until a later PR implements another policy in the Worker.
-    if (page.redirect !== 'automatic') {
+    if (!['automatic', 'manual'].includes(page.redirect)) {
       throw new Error(`Worker does not yet support redirect policy for ${page.id}: ${page.redirect}`);
     }
     const locales = page.locales;
@@ -39,11 +38,13 @@ export function generateManifest(registry) {
       }
       paths.add(path);
     }
-    return { default: page.default, alt: locales };
-  });
+    // Manual studio pairs are served statically until PR 3 adds preference routes.
+    return page.redirect === 'automatic' ? { default: page.default, alt: locales } : null;
+  }).filter(Boolean);
   return '// Generated from _data/localized-pages.json. Do not edit by hand.\n' +
     '// Run: node _scripts/generate-language-manifest.mjs\n' +
     '// Aliases stay with GitHub Pages; only canonical paths enter the Worker.\n' +
+    '// Manual-selection groups remain static and are not routed through this Worker.\n' +
     `export const PAGE_GROUPS = ${JSON.stringify(groups, null, 2)};\n`;
 }
 
