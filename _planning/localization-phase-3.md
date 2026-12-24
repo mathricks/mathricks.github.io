@@ -28,7 +28,7 @@ loads; only persistence depends on the Worker.
 
 ## Merge gate
 
-The main-branch protection rule must require **Localization validation** from **GitHub
+The main-branch protection rule requires **Localization validation** from **GitHub
 Actions**, with the branch up to date. Repository settings enforce this rule;
 a workflow file alone does not. Keep the job name stable and recheck enforcement
 after changing workflows or branch protection.

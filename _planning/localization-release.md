@@ -114,8 +114,7 @@ exposed secret through the private incident process.
 - Browser coverage uses resized Chrome viewports, not physical devices. No
   Worker or site deployment was performed while preparing this PR.
 
-Repository enforcement configuration is prepared with the exact check name,
-GitHub Actions as its source, strict up-to-date checking and administrator bypass
-disabled. Saving it is pending GitHub's verification prompt. It must be saved and
-reopened to verify enforcement before this PR is marked complete; passing CI is
-not proof that the setting is active.
+Repository enforcement is saved and verified: main requires **Localization
+validation** from **GitHub Actions**, with strict up-to-date checking and
+administrator bypass disabled. The protection rule was reopened to confirm the
+persisted settings, and GitHub reports the check as required on PR #14.
