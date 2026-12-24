@@ -6,6 +6,7 @@
 .env*
 .dev.vars*
 .wrangler/
+.local-release/
 node_modules/
 
 # Python validation tools

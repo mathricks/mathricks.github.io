@@ -32,6 +32,12 @@ class LocalizationTests(unittest.TestCase):
                 target.write_text('<html lang="en"><body>Fixture</body></html>')
         shutil.copyfile(ROOT / "sitemap.xml", self.root / "sitemap.xml")
         shutil.copytree(self.root, self.site, ignore=shutil.ignore_patterns("_data"))
+        # Existing static app pages reference real local assets. Copy the build's
+        # relevant source assets, so missing-asset tests exercise file existence.
+        for folder in ['css', 'js', 'img', 'zweitwohnung', 'ferienwohnung']:
+            shutil.copytree(ROOT / folder, self.site / folder, dirs_exist_ok=True)
+        for name in ['favicon.svg', 'favicon.ico']:
+            shutil.copyfile(ROOT / name, self.site / name)
         dictionaries = {lang: json.loads((self.root / f"_data/i18n/{lang}.json").read_text()) for lang in ["en", "de"]}
         navigation = json.loads((self.root / "_data/navigation.json").read_text())
         groups = {g["id"]: g for g in registry["pages"]}
@@ -202,7 +208,45 @@ class LocalizationTests(unittest.TestCase):
     def test_missing_pilot_asset(self):
         page = self.site / "de/company/index.html"
         page.write_text(page.read_text() + '<script src="/missing.js"></script>')
-        self.assert_invalid("Missing pilot asset")
+        self.assert_invalid("Missing localized asset")
+
+    def test_existing_app_assets_are_checked(self):
+        page = self.site / 'zweitwohnung/index.html'
+        page.write_text(page.read_text() + '<img src="/missing-app-icon.png">')
+        self.assert_invalid('Missing localized asset')
+
+    def test_localized_pages_cannot_refresh_to_another_page(self):
+        page = self.site / 'de/company/index.html'
+        page.write_text(page.read_text() + '<meta http-equiv="refresh" content="0;url=/">')
+        self.assert_invalid('must not redirect')
+
+    def test_duplicate_localized_metadata(self):
+        page = self.site / 'de/company/index.html'
+        page.write_text(page.read_text() + '<meta name="description" content="duplicate">')
+        self.assert_invalid('Duplicate localized metadata')
+
+    def test_navigation_page_id_must_match_source_url(self):
+        self.change_json('_data/navigation.json', lambda d: d[-1].update({'page_id': 'studio'}))
+        self.assert_invalid('Navigation source path')
+
+    def test_required_footer_key_cannot_be_removed_from_both_dictionaries(self):
+        for language in ['en', 'de']:
+            self.change_json(f'_data/i18n/{language}.json', lambda d: d['footer'].pop('home'))
+        self.assert_invalid('Missing required UI keys')
+
+    def test_nested_internal_files_are_not_published(self):
+        folder = self.site / 'support/node_modules'
+        folder.mkdir(parents=True)
+        (folder / 'internal.js').write_text('private build tooling')
+        self.assert_invalid('Internal files were published')
+
+    def test_environment_files_are_not_published(self):
+        for name in ['.env.production', '.dev.vars.local']:
+            with self.subTest(name=name):
+                target = self.site / 'support' / name
+                target.write_text('TEST_ONLY=value')
+                self.assert_invalid('Internal files were published')
+                target.unlink()
 
 
 if __name__ == "__main__":

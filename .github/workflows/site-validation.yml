@@ -3,16 +3,21 @@ name: Site localization validation
 on:
   pull_request:
     branches: [main]
+  merge_group:
+    branches: [main]
+    types: [checks_requested]
 
 permissions:
   contents: read
 
 concurrency:
-  group: site-validation-${{ github.event.pull_request.number }}
+  group: site-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
+    # Keep this name stable: the main-branch protection rule requires it from GitHub Actions.
+    name: Localization validation
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -32,6 +37,13 @@ jobs:
           python3 -m unittest discover -s _scripts/tests -p 'test_*.py'
           node --test _scripts/tests/*.test.mjs
           npm test --prefix edge/language-redirect
+
+      - name: Check browser script syntax
+        run: |
+          node --check js/theme.js
+          node --check js/theme-init.js
+          node --check js/consent.js
+          node --check js/site.js
 
       - name: Build with GitHub Pages
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
