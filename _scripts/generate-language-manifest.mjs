@@ -38,13 +38,12 @@ export function generateManifest(registry) {
       }
       paths.add(path);
     }
-    // Manual studio pairs are served statically until PR 3 adds preference routes.
-    return page.redirect === 'automatic' ? { default: page.default, alt: locales } : null;
-  }).filter(Boolean);
+    return { default: page.default, redirect: page.redirect, alt: locales };
+  });
   return '// Generated from _data/localized-pages.json. Do not edit by hand.\n' +
     '// Run: node _scripts/generate-language-manifest.mjs\n' +
     '// Aliases stay with GitHub Pages; only canonical paths enter the Worker.\n' +
-    '// Manual-selection groups remain static and are not routed through this Worker.\n' +
+    '// Manual groups save explicit choices but never negotiate a language.\n' +
     `export const PAGE_GROUPS = ${JSON.stringify(groups, null, 2)};\n`;
 }
 

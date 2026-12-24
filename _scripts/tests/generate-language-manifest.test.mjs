@@ -11,7 +11,8 @@ const registry = JSON.parse(await readFile(registryURL, 'utf8'));
 
 test('preserves all six previously deployed Worker page groups exactly', async () => {
   const generated = await import('data:text/javascript,' + encodeURIComponent(generateManifest(registry)));
-  assert.deepEqual(generated.PAGE_GROUPS, [
+  const automatic = generated.PAGE_GROUPS.filter((group) => group.redirect === 'automatic');
+  assert.deepEqual(automatic.map(({ default: language, alt }) => ({ default: language, alt })), [
     { default: 'de', alt: { de: '/zweitwohnung/', en: '/zweitwohnung/en/' } },
     { default: 'de', alt: { de: '/zweitwohnung/support/', en: '/zweitwohnung/en/support/' } },
     { default: 'de', alt: { de: '/zweitwohnung/changelog/', en: '/zweitwohnung/en/changelog/' } },
@@ -36,13 +37,13 @@ for (const [name, mutate] of [
   });
 }
 
-test('manual studio pairs stay out of automatic Worker routing', async () => {
+test('manual studio pairs carry an explicit manual policy in the Worker manifest', async () => {
   const generated = await import('data:text/javascript,' + encodeURIComponent(generateManifest(registry)));
-  for (const group of registry.pages.filter((page) => page.redirect === 'manual')) {
-    for (const path of Object.values(group.locales)) {
-      assert.equal(generated.PAGE_GROUPS.some((page) => Object.values(page.alt).includes(path)), false);
-    }
-  }
+  assert.equal(generated.PAGE_GROUPS.length, 8);
+  assert.deepEqual(generated.PAGE_GROUPS.filter((group) => group.redirect === 'manual'), [
+    { default: 'en', redirect: 'manual', alt: { en: '/company/', de: '/de/company/' } },
+    { default: 'en', redirect: 'manual', alt: { en: '/support/', de: '/de/support/' } },
+  ]);
 });
 
 test('check mode rejects missing and stale output and accepts regenerated output', async (context) => {

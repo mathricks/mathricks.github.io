@@ -1,4 +1,4 @@
 {%- assign switch_group = site.data["localized-pages"].pages | where: "id", page.localization_id | first -%}
 <div class="language-switch" aria-label="{{ header_i18n.language.label | escape }}">
-  {% for locale in switch_group.locales %}<a class="language-option" href="{{ locale[1] | escape }}" lang="{{ locale[0] | escape }}" hreflang="{{ locale[0] | escape }}" title="{{ header_i18n.language[locale[0]] | escape }}"{% if locale[0] == page.lang %} aria-current="page"{% endif %}>{{ locale[0] | upcase }}</a>
+  {% for locale in switch_group.locales %}<a class="language-option" href="{{ locale[1] | escape }}?lang={{ locale[0] | escape }}" lang="{{ locale[0] | escape }}" hreflang="{{ locale[0] | escape }}" title="{{ header_i18n.language[locale[0]] | escape }}"{% if locale[0] == page.lang %} aria-current="page"{% endif %}>{{ locale[0] | upcase }}</a>
   {% endfor %}</div>
