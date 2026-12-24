@@ -3,8 +3,8 @@
 ## Required validation
 
 Before merging, confirm that **Localization validation** has passed on the PR's
-latest commit and that the branch is up to date. In Settings → Rules → Rulesets,
-the active main-branch rule must require that exact check from GitHub Actions.
+latest commit and that the branch is up to date. In Settings → Branches,
+the main branch-protection rule must require that exact check from GitHub Actions.
 Do not rename the job or introduce path filters without updating and verifying
 the rule. Merge-group runs use the same gate. No new approval count is required.
 

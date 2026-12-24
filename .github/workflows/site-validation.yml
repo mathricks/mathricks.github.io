@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   validate:
-    # Keep this name stable: the main-branch ruleset requires it from GitHub Actions.
+    # Keep this name stable: the main-branch protection rule requires it from GitHub Actions.
     name: Localization validation
     runs-on: ubuntu-latest
     timeout-minutes: 15

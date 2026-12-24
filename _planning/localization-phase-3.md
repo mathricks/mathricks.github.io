@@ -28,10 +28,10 @@ loads; only persistence depends on the Worker.
 
 ## Merge gate
 
-The main-branch ruleset requires **Localization validation** from **GitHub
+The main-branch protection rule requires **Localization validation** from **GitHub
 Actions**, with the branch up to date. Repository settings enforce this rule;
 a workflow file alone does not. Keep the job name stable and recheck enforcement
-after changing workflows or branch rules.
+after changing workflows or branch protection.
 
 The job runs for every PR targeting main, without path/title filters, and for
 merge-group checks. It validates dictionaries, navigation, all eight pairs,
@@ -39,8 +39,9 @@ aliases, metadata, source-review hashes, local assets, generated files and outpu
 exclusions. Negative tests verify that broken inputs fail. Internal tooling,
 environment files and local release notes must not enter the published build.
 
-`[no-output-change]` remains an additional opt-in comparison for refactors and
-this documentation/validation PR; it is not required for translated content.
+`[no-output-change]` remains an additional opt-in comparison for refactors; it is not
+required for content changes. PR 4 also adds a no-script visibility fallback to
+the four pilot pages, so its final output review permits only those HTML changes.
 
 ## Release and regression evidence
 
