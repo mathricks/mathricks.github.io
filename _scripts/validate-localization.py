@@ -286,8 +286,7 @@ def validate_published_pairs(root, registry, source=False):
                 target = urlsplit(urljoin(url, switch.get("href", "")))
                 require(target.scheme + "://" + target.netloc == origin
                         and target.path == group["locales"][choice]
-                        and parse_qs(target.query, keep_blank_values=True) ==
-                        ({"lang": [choice]} if group["redirect"] == "automatic" else {}) and not target.fragment
+                        and parse_qs(target.query, keep_blank_values=True) == {"lang": [choice]} and not target.fragment
                         and switch.get("hreflang") == choice, f"Incorrect language switch target: {path}")
                 require(switch.get("aria-current") == ("page" if choice == language else None),
                         f"Incorrect active language: {path}")

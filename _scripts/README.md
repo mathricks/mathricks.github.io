@@ -31,11 +31,13 @@ node _scripts/generate-language-manifest.mjs
 python3 _scripts/update-localized-sitemap.py
 ```
 
-The generated manifest contains only canonical paths of automatic app groups.
-Manual studio groups stay outside Worker routing and switch through ordinary
-static URLs. Legacy aliases retain their existing static redirects. Any other
-redirect policy is rejected. PR 3 will add preference persistence for the pilots;
-this pilot does not add Worker routes or change the six app groups.
+The generated manifest contains all eight canonical page groups and an explicit
+`automatic` or `manual` policy. App entry URLs still negotiate from the shared
+cookie or browser language. Studio/Support only save explicit `?lang=` choices;
+their plain English/German URLs never negotiate. All switch links include the
+chosen language, while canonicals and alternates remain query-free. Legacy
+aliases retain their static redirects. Unknown redirect policies are rejected.
+See the Worker's README for the staged deployment and rollback order.
 
 The dictionaries under `_data/i18n` contain plain text, with identical key sets.
 The shared header reads navigation labels from them. Pilot pages serialize their

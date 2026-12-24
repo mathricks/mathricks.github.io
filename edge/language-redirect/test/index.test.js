@@ -7,6 +7,7 @@ import worker, {
   readLanguageCookie,
 } from '../src/index.js';
 import { PAGE_GROUPS } from '../src/manifest.js';
+import { readFileSync } from 'node:fs';
 
 const ORIGIN = 'https://mathricks.com';
 
@@ -123,7 +124,7 @@ test('?lang sets a hardened cookie and lands on that language without the parame
   expectRedirect(decide(page('/ferienwohnung/en/changelog/?lang=de&a=b')), '/ferienwohnung/changelog/?a=b');
 });
 
-test('?lang on a page outside the manifest only sets the cookie', () => {
+test('?lang on an unmapped app page preserves the original cookie-only behavior', () => {
   const response = decide(page('/zweitwohnung/privacy/?lang=en'));
   expectRedirect(response, '/zweitwohnung/privacy/');
   assert.match(response.headers.get('Set-Cookie'), /^lang=en;/);
@@ -229,4 +230,133 @@ test('entry-page cache protection preserves wildcard and existing Vary fields', 
   } finally {
     globalThis.fetch = realFetch;
   }
+});
+
+// --- Studio/Support persistence and app regressions ---------------------------
+
+test('every page pair saves either explicit choice from either URL on GET and HEAD', () => {
+  assert.equal(PAGE_GROUPS.length, 8);
+  for (const group of PAGE_GROUPS) {
+    for (const source of Object.values(group.alt)) {
+      for (const choice of ['de', 'en']) {
+        for (const method of ['GET', 'HEAD']) {
+          const opposite = choice === 'en' ? 'de' : 'en';
+          const response = decide(page(source + '?utm_source=switch&lang=' + choice + '&tag=a&tag=b', {
+            'Accept-Language': opposite + '-CH', Cookie: 'lang=' + opposite,
+          }, method));
+          expectRedirect(response, group.alt[choice] + '?utm_source=switch&tag=a&tag=b');
+          assert.equal(response.headers.get('Set-Cookie'),
+            `lang=${choice}; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax`);
+          assert.equal(response.body, null);
+        }
+      }
+    }
+  }
+});
+
+test('direct studio URLs never negotiate from cookies or regional browser languages', () => {
+  for (const group of PAGE_GROUPS.filter((group) => group.redirect === 'manual')) {
+    for (const path of Object.values(group.alt)) {
+      for (const cookie of ['', 'lang=en', 'lang=de', 'lang=xx']) {
+        for (const accept of ['', 'en-GB,en;q=0.9', 'de-CH,de;q=0.9', 'fr-FR']) {
+          for (const query of ['', '?utm_source=app', '?lang=xx', '?lang=', '?lang=%0d%0aevil']) {
+            assert.equal(decide(page(path + query, { Cookie: cookie, 'Accept-Language': accept })), null, path);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('saved studio preference controls later app entries while studio URLs stay explicit', () => {
+  const apps = PAGE_GROUPS.filter((group) => group.redirect === 'automatic');
+  for (const manual of PAGE_GROUPS.filter((group) => group.redirect === 'manual')) {
+    for (const choice of ['en', 'de']) {
+      const selected = decide(page(manual.alt[choice] + '?lang=' + choice));
+      const cookie = selected.headers.get('Set-Cookie').split(';')[0];
+      for (const group of apps) {
+        const request = page(group.alt.de, { Cookie: cookie, 'Accept-Language': choice === 'en' ? 'de-DE' : 'en-US' });
+        if (choice === 'en') expectRedirect(decide(request), group.alt.en);
+        else assert.equal(decide(request), null);
+      }
+      for (const path of Object.values(manual.alt)) {
+        assert.equal(decide(page(path, { Cookie: cookie })), null);
+      }
+    }
+  }
+});
+
+test('blocking the preference cookie cannot bounce a manual switch back to another language', () => {
+  for (const group of PAGE_GROUPS.filter((group) => group.redirect === 'manual')) {
+    for (const choice of ['en', 'de']) {
+      const opposite = choice === 'en' ? 'de' : 'en';
+      const response = decide(page(group.alt[opposite] + '?lang=' + choice, { 'Accept-Language': opposite }));
+      expectRedirect(response, group.alt[choice]);
+      // Follow the redirect without accepting Set-Cookie.
+      assert.equal(decide(page(group.alt[choice], { 'Accept-Language': opposite })), null);
+    }
+  }
+});
+
+test('all six app groups retain their automatic entry and explicit English behavior', () => {
+  for (const group of PAGE_GROUPS.filter((group) => group.redirect === 'automatic')) {
+    expectRedirect(decide(page(group.alt.de, { 'Accept-Language': 'en-GB,en;q=0.8' })), group.alt.en);
+    expectRedirect(decide(page(group.alt.de, { Cookie: 'lang=en', 'Accept-Language': 'de-CH' })), group.alt.en);
+    assert.equal(decide(page(group.alt.de, { Cookie: 'lang=de', 'Accept-Language': 'en-US' })), null);
+    assert.equal(decide(page(group.alt.de, { 'Accept-Language': 'fr-FR' })), null);
+    assert.equal(decide(page(group.alt.en, { Cookie: 'lang=de', 'Accept-Language': 'de-DE' })), null);
+  }
+});
+
+test('new section routes do not change unrelated pages or assets even with a lang query', () => {
+  for (const path of ['/company/privacy-policy.html', '/company/workplace-policy.html',
+    '/company/terms-of-service.html', '/support/styles.css', '/de/company/missing/',
+    '/de/support/missing/', '/company/index.html', '/support/index.html', '/company-other/']) {
+    assert.equal(decide(page(path + '?lang=de')), null, path);
+  }
+  // The original app route behavior on unmapped pages is deliberately retained.
+  expectRedirect(decide(page('/zweitwohnung/privacy/?lang=en')), '/zweitwohnung/privacy/');
+});
+
+test('manual choices ignore unsupported methods and non-navigation requests', () => {
+  for (const group of PAGE_GROUPS) {
+    for (const path of Object.values(group.alt)) {
+      for (const method of ['POST', 'PUT', 'DELETE', 'OPTIONS']) {
+        assert.equal(decide(page(path + '?lang=en', {}, method)), null);
+      }
+      for (const mode of ['cors', 'no-cors', 'same-origin']) {
+        assert.equal(decide(page(path + '?lang=de', { 'Sec-Fetch-Mode': mode })), null);
+      }
+    }
+  }
+});
+
+test('manual origin responses keep their original cache and Vary headers', async () => {
+  const realFetch = globalThis.fetch;
+  try {
+    for (const group of PAGE_GROUPS.filter((group) => group.redirect === 'manual')) {
+      for (const path of Object.values(group.alt)) {
+        for (const method of ['GET', 'HEAD']) {
+          const origin = new Response(method === 'HEAD' ? null : 'studio', {
+            headers: { 'Cache-Control': 'public, max-age=600', Vary: 'Accept-Encoding' },
+          });
+          globalThis.fetch = async () => origin;
+          const response = await worker.fetch(page(path, { Cookie: 'lang=de', 'Accept-Language': 'en-US' }, method), {}, { passThroughOnException() {} });
+          assert.equal(response, origin);
+          assert.equal(response.headers.get('Set-Cookie'), null);
+          assert.equal(response.headers.get('Cache-Control'), 'public, max-age=600');
+          assert.equal(response.headers.get('Vary'), 'Accept-Encoding');
+        }
+      }
+    }
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('route configuration preserves app patterns and limits new routes to pilot sections', () => {
+  const config = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
+  assert.deepEqual([...config.matchAll(/pattern = "([^"]+)"/g)].map((match) => match[1]), [
+    'mathricks.com/zweitwohnung*', 'mathricks.com/ferienwohnung*',
+    'mathricks.com/company/*', 'mathricks.com/support/*',
+    'mathricks.com/de/company/*', 'mathricks.com/de/support/*',
+  ]);
 });

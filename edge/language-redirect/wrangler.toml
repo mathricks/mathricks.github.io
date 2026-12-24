@@ -7,9 +7,14 @@ compatibility_date = "2026-12-01"
 workers_dev = false
 preview_urls = false
 
-# Phase 1: only the two German-first apps. The rest of the site never reaches
-# this Worker.
+# Keep the two existing app routes. Studio/Support wildcards are needed to
+# match ?lang= choices; the Worker passes every unregistered studio path through.
+# Re-check the live zone's routes for overlaps before deploying this expansion.
 routes = [
   { pattern = "mathricks.com/zweitwohnung*", zone_name = "mathricks.com" },
   { pattern = "mathricks.com/ferienwohnung*", zone_name = "mathricks.com" },
+  { pattern = "mathricks.com/company/*", zone_name = "mathricks.com" },
+  { pattern = "mathricks.com/support/*", zone_name = "mathricks.com" },
+  { pattern = "mathricks.com/de/company/*", zone_name = "mathricks.com" },
+  { pattern = "mathricks.com/de/support/*", zone_name = "mathricks.com" },
 ]

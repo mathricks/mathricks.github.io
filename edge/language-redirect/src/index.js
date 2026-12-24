@@ -10,9 +10,10 @@
 // 1. Anything but a GET or HEAD page navigation passes straight through.
 // 2. `?lang=xx` (from the language switcher) stores the choice in a cookie and
 //    redirects to that language's version of the page, without the parameter.
-// 3. Only a page's neutral entry URL (its x-default) redirects. Every other
+// 3. Manual Studio/Support groups never redirect without an explicit choice.
+// 4. Only an automatic page's neutral entry URL (its x-default) redirects. Every other
 //    URL, such as /zweitwohnung/en/, is always served as it is.
-// 4. On an entry URL the language is: the `lang` cookie, else the best match
+// 5. On an automatic entry URL the language is: the `lang` cookie, else the best match
 //    from Accept-Language, else the page's default.
 import { PAGE_GROUPS } from './manifest.js';
 
@@ -22,6 +23,10 @@ const MAX_ACCEPT_LANGUAGE_LENGTH = 512;
 const MAX_ACCEPT_LANGUAGE_ENTRIES = 20;
 const LANGUAGE_TAG = /^[a-z]{1,8}(?:-[a-z0-9]{1,8})*$/;
 const QUALITY = /^\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?)\s*$/i;
+// Preserve the original app routes' explicit-choice behavior on unmapped pages
+// (for example app privacy pages), without extending it to studio legal pages
+// or assets caught by the new section wildcard routes.
+const LEGACY_APP_PREFIXES = ['/zweitwohnung', '/ferienwohnung'];
 
 const SUPPORTED = new Set(PAGE_GROUPS.flatMap((group) => Object.keys(group.alt)));
 const GROUP_BY_PATH = new Map();
@@ -108,6 +113,7 @@ export function decide(request) {
 
   const url = new URL(request.url);
   const group = GROUP_BY_PATH.get(url.pathname);
+  if (!group && !LEGACY_APP_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return null;
 
   if (url.searchParams.has('lang')) {
     const choice = (url.searchParams.get('lang') || '').toLowerCase();
@@ -117,7 +123,7 @@ export function decide(request) {
     }
   }
 
-  if (!group || group.alt[group.default] !== url.pathname) return null;
+  if (!group || group.redirect !== 'automatic' || group.alt[group.default] !== url.pathname) return null;
 
   const available = Object.keys(group.alt);
   const fromCookie = readLanguageCookie(request.headers.get('Cookie'));
@@ -148,7 +154,7 @@ export default {
     const path = new URL(request.url).pathname;
     const group = GROUP_BY_PATH.get(path);
     if ((request.method !== 'GET' && request.method !== 'HEAD') ||
-        !group || group.alt[group.default] !== path) return originResponse;
+        !group || group.redirect !== 'automatic' || group.alt[group.default] !== path) return originResponse;
 
     // A cached German page could otherwise bypass the Worker after a visitor
     // changes their language. Protect entry URLs even on non-navigation GETs,

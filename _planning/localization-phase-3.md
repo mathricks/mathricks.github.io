@@ -1,6 +1,6 @@
 # Phase 3: localization data, validation, and a German studio pilot
 
-Status: PR 1 merged. PR 2 adds German Studio/Support pilot pages with static language switches. Its German copy has been checked against the English source during the PR #12 review, including page metadata and interface labels; the user has authorized merge and release if checks pass. Preference persistence and Worker route expansion remain PR 3 work.
+Status: PRs 1 and 2 merged; PR #12's German Studio/Support pilot is deployed. PR 3 adds explicit preference persistence and scoped Worker routes, with no automatic studio redirects. It is prepared for review only; production behavior is unchanged until the Worker and Pages releases are authorized.
 
 ## Recommendation
 
@@ -113,6 +113,16 @@ Acceptance:
 - Existing German-first app routing is unchanged.
 - With the Worker disabled, the language links still load the requested static page. Preference persistence is the only Worker-dependent part of the manual studio switch.
 - With cookies blocked, the pilot switch still reaches the requested language without bouncing to another page.
+
+Route review (2026-12-24): inspected all 13 routes in the signed-in Cloudflare
+zone dashboard. The language Worker currently owns only
+`mathricks.com/zweitwohnung*` and `mathricks.com/ferienwohnung*`. None of the other
+11 routes overlap `/company/*`, `/support/*`, `/de/company/*`, or `/de/support/*`.
+The new patterns include the trailing slash to avoid matching sibling sections;
+the trailing wildcard is necessary for query-string matching. Unregistered paths
+within those sections pass through without preference handling. Recheck the
+inventory at deployment time. No Cloudflare configuration was changed during
+this review.
 
 ### PR 4 — Required validation and controlled release
 
