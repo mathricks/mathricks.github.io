@@ -3,16 +3,21 @@ name: Site localization validation
 on:
   pull_request:
     branches: [main]
+  merge_group:
+    branches: [main]
+    types: [checks_requested]
 
 permissions:
   contents: read
 
 concurrency:
-  group: site-validation-${{ github.event.pull_request.number }}
+  group: site-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
+    # Keep this name stable: the main-branch ruleset requires it from GitHub Actions.
+    name: Localization validation
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

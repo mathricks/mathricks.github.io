@@ -17,7 +17,7 @@ PATH = re.compile(r"/(?:[a-z0-9-]+/)*(?:[a-z0-9-]+\.html)?\Z")
 ID = re.compile(r"[a-z0-9-]+\Z")
 REQUIRED_KEYS = {
     "navigation.primary", "navigation.home", "theme.toggle",
-    "footer.contact", "footer.privacy", "footer.legal", "footer.rights",
+    "footer.contact", "footer.privacy", "footer.legal", "footer.rights", "footer.home",
     "language.label", "language.en", "language.de", "language.english_only",
     "theme.dark", "theme.light", "theme.bw_dark", "theme.bw_light",
     "theme.bw_toggle", "theme.bw_on", "theme.bw_off", "theme.bw_title",
@@ -163,6 +163,9 @@ def validate_data(root):
         require(page_file(root, item.get("path")).is_file(), f"Missing navigation destination: {identity}")
         if "page_id" in item:
             require(item["page_id"] in ids, f"Unknown navigation page ID: {identity}")
+            group = next(group for group in pages if group["id"] == item["page_id"])
+            require(item["path"] == group["locales"][item["source_lang"]],
+                    f"Navigation source path does not match page ID: {identity}")
     for language, dictionary in dictionaries.items():
         require(set(dictionary["navigation"].get("items", {})) == nav_ids,
                 f"Navigation label mismatch: {language}")
@@ -175,6 +178,7 @@ class Page(HTMLParser):
         self.lang = None
         self.identity, self.title, self.ui_json = None, "", ""
         self.meta = {}
+        self.meta_counts = {}
         self.references = []
         self._title = self._ui = False
         self.ui_payloads = 0
@@ -198,7 +202,9 @@ class Page(HTMLParser):
         if tag == "title":
             self._title = True
         if tag == "meta" and (attrs.get("name") or attrs.get("property")):
-            self.meta[attrs.get("name") or attrs.get("property")] = attrs.get("content")
+            key = attrs.get("name") or attrs.get("property")
+            self.meta[key] = attrs.get("content")
+            self.meta_counts[key] = self.meta_counts.get(key, 0) + 1
         if tag == "script" and attrs.get("id") == "mathricks-ui-strings":
             self._ui = True
             self.ui_payloads += 1
@@ -273,10 +279,20 @@ def validate_published_pairs(root, registry, source=False):
             if source and page_file(root, path).read_text(encoding="utf-8").startswith("---\n"):
                 continue  # Generated metadata is validated after the real Jekyll build.
             page = parse_page(root, path)
+            require(not page.refreshes, f"Localized page must not redirect: {path}")
             require(page.lang == language, f"Incorrect html lang: {path}")
             require(page.canonicals == [url], f"Incorrect or duplicate canonical: {path}")
             require(len(page.alternates) == len(expected) and dict(page.alternates) == expected,
                     f"Incorrect reciprocal alternates: {path}")
+            require(all(count == 1 for key, count in page.meta_counts.items()
+                        if key in ['description', 'og:title', 'og:description', 'og:url', 'twitter:title', 'twitter:description']),
+                    f"Duplicate localized metadata: {path}")
+            if not source:
+                for reference in page.references:
+                    target = urlsplit(urljoin(url, reference))
+                    if target.scheme + "://" + target.netloc == origin:
+                        require((root / target.path.lstrip('/')).is_file(),
+                                f"Missing localized asset {reference}: {path}")
             require(len(page.switches) == len(group["locales"]), f"Missing language switches: {path}")
             choices = set()
             for switch in page.switches:
@@ -345,11 +361,6 @@ def validate_shared_headers(source, site, dictionaries, navigation, registry):
             }.items()), f"Incorrect localized metadata: {path}")
             require(page.ui_payloads == 1 and json.loads(page.ui_json) == dictionaries[language],
                     f"Incorrect localized runtime strings: {path}")
-            for reference in page.references:
-                target = urlsplit(urljoin(registry["origin"] + path, reference))
-                if target.scheme + "://" + target.netloc == registry["origin"]:
-                    resource = site / target.path.lstrip("/")
-                    require(resource.is_file(), f"Missing pilot asset {reference}: {path}")
             validate_header(page, fields["current"], dictionaries, navigation, registry, path)
 
 
@@ -358,8 +369,13 @@ def validate(root, site=None):
     validate_published_pairs(root, registry, source=True)
     if site is not None:
         require(site.is_dir(), f"Missing built site: {site}")
-        for directory in ["_data", "_scripts", "_planning", "_includes", "_layouts", "edge"]:
-            require(not (site / directory).exists(), f"Internal files were published: {directory}")
+        internal = {"_data", "_scripts", "_planning", "_includes", "_layouts", "edge",
+                    ".git", ".github", ".wrangler", ".local-release", "node_modules"}
+        for path in site.rglob('*'):
+            relative = path.relative_to(site)
+            require(not internal.intersection(relative.parts)
+                    and not path.name.startswith(('.env', '.dev.vars')),
+                    f"Internal files were published: {relative}")
         validate_published_pairs(site, registry)
         validate_shared_headers(root, site, dictionaries, navigation, registry)
     return len(registry["pages"])
