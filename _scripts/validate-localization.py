@@ -89,6 +89,38 @@ def source_hash(root, group):
     return hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
 
+def validate_switch_modes(pages, paths, root):
+    """Selectors are exact, registry-owned actions, never arbitrary return URLs."""
+    for group in pages:
+        mode = group.get("switch_mode", "direct")
+        require(mode in ["direct", "static", "selector"], f"Unknown switch mode: {group['id']}")
+        require(mode == "direct" or group["redirect"] == "manual",
+                f"Automatic groups require direct switches: {group['id']}")
+        selections = group.get("selection_paths")
+        require(mode != "selector" or selections is not None,
+                f"Missing selection paths: {group['id']}")
+        if selections is None:
+            require("selection_paths" not in group, f"Invalid selection paths: {group['id']}")
+            continue
+        require(mode != "direct" and isinstance(selections, dict) and set(selections) == LANGUAGES,
+                f"Invalid selection paths: {group['id']}")
+        for language, path in selections.items():
+            require(isinstance(path, str) and path not in paths,
+                    f"Duplicate or invalid selection path: {path}")
+            require(path == f"/language/{group['id']}/{language}/",
+                    f"Selection path must match page ID and language: {path}")
+            paths.add(path)
+            fallback = page_file(root, path)
+            require(fallback.is_file(), f"Missing selection fallback: {path}")
+            text = fallback.read_text(encoding="utf-8")
+            match = re.fullmatch(r"---\n(.*?)\n---\n\s*", text, re.DOTALL)
+            require(match, f"Invalid selection fallback source: {path}")
+            fields = match[1].splitlines()
+            require(len(fields) == 3 and set(fields) == {
+                "layout: language-selection", f"lang: {language}", f"localization_id: {group['id']}"
+            }, f"Incorrect selection fallback identity: {path}")
+
+
 def validate_data(root):
     registry = read_json(root / "_data/localized-pages.json")
     require(isinstance(registry, dict) and registry.get("version") == 1, "Unsupported registry version")
@@ -137,6 +169,8 @@ def validate_data(root):
                 require(review.get("language") == page["default"] and review.get("sha256") == source_hash(root, page),
                         f"Stale translation source review: {identity}")
 
+    validate_switch_modes(pages, paths, root)
+
     dictionaries = {}
     expected_keys = None
     files = root / "_data/i18n"
@@ -180,6 +214,8 @@ class Page(HTMLParser):
         self.meta = {}
         self.meta_counts = {}
         self.references = []
+        self.links = []
+        self.scripts = 0
         self._title = self._ui = False
         self.ui_payloads = 0
         self.canonicals, self.alternates, self.switches, self.refreshes = [], [], [], []
@@ -192,6 +228,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == "script":
+            self.scripts += 1
         if tag in ["script", "img"] and attrs.get("src"):
             self.references.append(attrs["src"])
         if tag == "link" and "stylesheet" in attrs.get("rel", "").split():
@@ -221,10 +259,11 @@ class Page(HTMLParser):
             if self._nav:
                 self.primary_navs += 1
         if tag == "a":
+            self._link = {**attrs, "text": ""}
+            self.links.append(self._link)
             if "language-option" in attrs.get("class", "").split():
                 self.switches.append(attrs)
             if self._nav and "language-option" not in attrs.get("class", "").split():
-                self._link = {**attrs, "text": ""}
                 self.nav_links.append(self._link)
         if attrs.get("id") == "themeToggle":
             self.theme_controls += 1
@@ -267,6 +306,27 @@ def validate_published_pairs(root, registry, source=False):
         require(location and location not in entries, f"Missing or duplicate sitemap URL: {location}")
         entries[location] = entry
     for group in registry["pages"]:
+        for language, selection in group.get("selection_paths", {}).items():
+            url = origin + selection
+            require(url not in entries and all(
+                link.get("href") != url for entry in entries.values() for link in entry.findall("x:link", ns)
+            ), f"Selection paths must not appear in sitemap: {selection}")
+            if source:
+                continue
+            fallback = parse_page(root, selection)
+            target = origin + group["locales"][language]
+            require(fallback.lang == language and fallback.identity == group["id"],
+                    f"Incorrect selection fallback identity: {selection}")
+            require(fallback.canonicals == [target] and not fallback.alternates,
+                    f"Incorrect selection fallback canonical: {selection}")
+            require(fallback.meta.get("robots") == "noindex" and fallback.meta_counts.get("robots") == 1,
+                    f"Selection fallback must be noindex: {selection}")
+            require(len(fallback.refreshes) == 1 and re.fullmatch(
+                r"0; url=" + re.escape(target), fallback.refreshes[0]),
+                    f"Incorrect selection fallback redirect: {selection}")
+            require(fallback.scripts == 0, f"Selection fallback must be script-free: {selection}")
+            require(any(link.get("href") == target and link["text"].strip() for link in fallback.links),
+                    f"Missing selection continuation link: {selection}")
         expected = {language: origin + path for language, path in group["locales"].items()}
         expected["x-default"] = expected[group["default"]]
         for language, path in group["locales"].items():
@@ -300,9 +360,13 @@ def validate_published_pairs(root, registry, source=False):
                 require(choice in group["locales"] and choice not in choices, f"Invalid switch language: {path}")
                 choices.add(choice)
                 target = urlsplit(urljoin(url, switch.get("href", "")))
+                mode = group.get("switch_mode", "direct")
+                destination = (group["selection_paths"][choice] if mode == "selector"
+                               else group["locales"][choice])
+                query = {"lang": [choice]} if mode == "direct" else {}
                 require(target.scheme + "://" + target.netloc == origin
-                        and target.path == group["locales"][choice]
-                        and parse_qs(target.query, keep_blank_values=True) == {"lang": [choice]} and not target.fragment
+                        and target.path == destination
+                        and parse_qs(target.query, keep_blank_values=True) == query and not target.fragment
                         and switch.get("hreflang") == choice, f"Incorrect language switch target: {path}")
                 require(switch.get("aria-current") == ("page" if choice == language else None),
                         f"Incorrect active language: {path}")

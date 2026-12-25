@@ -248,6 +248,116 @@ class LocalizationTests(unittest.TestCase):
                 self.assert_invalid('Internal files were published')
                 target.unlink()
 
+    def stage_switches(self, mode="selector", fallbacks=True):
+        def stage(data):
+            group = next(g for g in data["pages"] if g["id"] == "studio")
+            group["switch_mode"] = mode
+            if fallbacks:
+                group["selection_paths"] = {lang: f"/language/studio/{lang}/" for lang in ["en", "de"]}
+        self.change_json("_data/localized-pages.json", stage)
+        for lang, target in {"en": "/company/", "de": "/de/company/"}.items():
+            if fallbacks:
+                selection = f"/language/studio/{lang}/"
+                source = localization.page_file(self.root, selection)
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text(f"---\nlayout: language-selection\nlang: {lang}\nlocalization_id: studio\n---\n")
+                output = localization.page_file(self.site, selection)
+                output.parent.mkdir(parents=True, exist_ok=True)
+                url = "https://mathricks.com" + target
+                output.write_text(f'<html lang="{lang}" data-localization-id="studio"><head>'
+                                 f'<meta name="robots" content="noindex"><link rel="canonical" href="{url}">'
+                                 f'<meta http-equiv="refresh" content="0; url={url}"></head><body>'
+                                 f'<a href="{url}">Continue</a></body></html>')
+            for path in ["/company/", "/de/company/"]:
+                output = localization.page_file(self.site, path)
+                action = f"/language/studio/{lang}/" if mode == "selector" else target
+                output.write_text(output.read_text().replace(f'href="{target}?lang={lang}"', f'href="{action}"'))
+
+    def test_static_switches_are_query_free(self):
+        self.stage_switches("static", fallbacks=False)
+        self.assertEqual(localization.validate(self.root, self.site), 8)
+        page = self.site / "company/index.html"
+        page.write_text(page.read_text().replace('href="/de/company/" lang="de"',
+                                                'href="/de/company/?lang=de" lang="de"'))
+        self.assert_invalid("language switch target")
+
+    def test_static_mode_can_stage_fallbacks_before_activation(self):
+        self.stage_switches("static")
+        self.assertEqual(localization.validate(self.root, self.site), 8)
+
+    def test_selector_switches_resolve_only_to_registered_actions(self):
+        self.stage_switches()
+        self.assertEqual(localization.validate(self.root, self.site), 8)
+        page = self.site / "company/index.html"
+        page.write_text(page.read_text().replace('href="/language/studio/de/"', 'href="/de/company/"'))
+        self.assert_invalid("language switch target")
+
+    def test_invalid_switch_schema(self):
+        registry = json.loads((self.root / "_data/localized-pages.json").read_text())
+        group = next(g for g in registry["pages"] if g["id"] == "studio")
+        for values, error in [
+            ({"switch_mode": "unknown"}, "Unknown switch mode"),
+            ({"switch_mode": None}, "Unknown switch mode"),
+            ({"switch_mode": "static", "redirect": "automatic"}, "Automatic groups"),
+            ({"switch_mode": "selector"}, "Missing selection paths"),
+            ({"switch_mode": "static", "selection_paths": None}, "Invalid selection paths"),
+            ({"switch_mode": "selector", "selection_paths": {}}, "Invalid selection paths"),
+            ({"selection_paths": {"en": "/language/studio/en/", "de": "/language/studio/de/"}}, "Invalid selection paths"),
+        ]:
+            with self.subTest(values=values), self.assertRaisesRegex(localization.ValidationError, error):
+                localization.validate_switch_modes([{**group, **values}], set(), self.root)
+
+    def test_invalid_selector_paths(self):
+        self.stage_switches()
+        registry = json.loads((self.root / "_data/localized-pages.json").read_text())
+        group = next(g for g in registry["pages"] if g["id"] == "studio")
+        for path in ["https://other.example/", "/language/support/de/", "/language/studio/en/",
+                     "/language/studio/de/?return=/", "/../outside/", "/de/company/"]:
+            with self.subTest(path=path), self.assertRaises(localization.ValidationError):
+                altered = {**group, "selection_paths": {"en": "/language/studio/en/", "de": path}}
+                localization.validate_switch_modes([altered], {"/de/company/"}, self.root)
+
+    def test_missing_selector_fallback(self):
+        self.stage_switches()
+        (self.root / "language/studio/de/index.html").unlink()
+        self.assert_invalid("Missing selection fallback")
+
+    def test_wrong_selector_source_identity(self):
+        self.stage_switches()
+        page = self.root / "language/studio/de/index.html"
+        page.write_text(page.read_text().replace('lang: de', 'lang: en'))
+        self.assert_invalid("Incorrect selection fallback identity")
+
+    def test_selector_fallback_cannot_override_its_destination(self):
+        self.stage_switches()
+        page = self.root / "language/studio/de/index.html"
+        page.write_text(page.read_text().replace('layout: language-selection', 'layout: language-selection\nredirect_to: /'))
+        self.assert_invalid("Incorrect selection fallback identity")
+
+    def test_invalid_built_selector_fallback(self):
+        self.stage_switches()
+        page = self.site / "language/studio/de/index.html"
+        original = page.read_text()
+        for old, new, error in [
+            ('lang="de"', 'lang="en"', "fallback identity"),
+            ('name="robots" content="noindex"', 'name="robots" content="index"', "must be noindex"),
+            ('rel="canonical"', 'rel="alternate" hreflang="de"', "fallback canonical"),
+            ('0; url=https://mathricks.com/de/company/', '0; url=https://mathricks.com/company/', "fallback redirect"),
+            ('>Continue</a>', '></a>', "continuation link"),
+            ('</body>', '<script>alert(1)</script></body>', "script-free"),
+        ]:
+            with self.subTest(error=error):
+                page.write_text(original.replace(old, new))
+                self.assert_invalid(error)
+        page.write_text(original)
+
+    def test_selection_paths_are_excluded_from_sitemap(self):
+        self.stage_switches()
+        page = self.site / "sitemap.xml"
+        page.write_text(page.read_text().replace('</urlset>',
+            '<url><loc>https://mathricks.com/language/studio/de/</loc></url></urlset>'))
+        self.assert_invalid("Selection paths must not appear in sitemap")
+
 
 if __name__ == "__main__":
     unittest.main()

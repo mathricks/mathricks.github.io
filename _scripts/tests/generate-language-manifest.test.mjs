@@ -60,3 +60,39 @@ test('check mode rejects missing and stale output and accepts regenerated output
   await writeFile(join(root, 'edge/language-redirect/src/manifest.js'), '// stale\n');
   assert.notEqual(check().status, 0, 'stale output must fail');
 });
+
+for (const mode of ['direct', 'static', 'selector']) {
+  test(`${mode} staging does not change the deployed Worker page groups`, () => {
+    const data = structuredClone(registry);
+    const page = data.pages.find((page) => page.id === 'studio');
+    page.switch_mode = mode;
+    if (mode === 'selector') page.selection_paths = { en: '/language/studio/en/', de: '/language/studio/de/' };
+    assert.equal(generateManifest(data), generateManifest(registry));
+  });
+}
+
+for (const [name, mutate] of [
+  ['unknown switch mode', (page) => { page.switch_mode = 'unknown'; }],
+  ['null switch mode', (page) => { page.switch_mode = null; }],
+  ['missing selector map', (page) => { delete page.selection_paths; }],
+  ['null selector map', (page) => { page.selection_paths = null; }],
+  ['missing selector language', (page) => { delete page.selection_paths.de; }],
+  ['unknown selector language', (page) => { page.selection_paths.fr = '/language/studio/fr/'; }],
+  ['external selector', (page) => { page.selection_paths.de = 'https://other.example/'; }],
+  ['query selector', (page) => { page.selection_paths.de += '?lang=de'; }],
+  ['wrong group selector', (page) => { page.selection_paths.de = '/language/support/de/'; }],
+  ['wrong language selector', (page) => { page.selection_paths.de = '/language/studio/en/'; }],
+  ['canonical collision', (page) => { page.selection_paths.de = '/de/company/'; }],
+  ['alias collision', (page) => { page.selection_paths.de = '/zweitwohnung/changelog/en/'; }],
+  ['direct selector map', (page) => { page.switch_mode = 'direct'; }],
+  ['automatic selector policy', (page) => { page.redirect = 'automatic'; }],
+]) {
+  test(`rejects ${name}`, () => {
+    const data = structuredClone(registry);
+    const page = data.pages.find((page) => page.id === 'studio');
+    page.switch_mode = 'selector';
+    page.selection_paths = { en: '/language/studio/en/', de: '/language/studio/de/' };
+    mutate(page);
+    assert.throws(() => generateManifest(data));
+  });
+}

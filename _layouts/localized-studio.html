@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% include localized-head.html %}
+  {% include localized-head.html %}{% if page.structured_data %}
+  <script type="application/ld+json">{{ page.structured_data | jsonify | replace: '<', '\u003c' }}</script>{% endif %}
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/frame.css">
   {% for stylesheet in page.styles %}<link rel="stylesheet" href="{{ stylesheet | escape }}">
@@ -24,6 +25,7 @@
 {{ content }}
   </main>
   {% include site-footer.html %}
-  <script src="/js/site.js"></script>
+  <script src="/js/site.js"></script>{% for script in page.scripts %}
+  <script src="{{ script | escape }}" defer></script>{% endfor %}
 </body>
 </html>
