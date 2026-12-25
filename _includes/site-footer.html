@@ -1,14 +1,20 @@
 {%- assign footer_i18n = site.data.i18n[page.lang] -%}
 {%- assign studio_group = site.data["localized-pages"].pages | where: "id", "studio" | first -%}
 {%- assign support_group = site.data["localized-pages"].pages | where: "id", "support" | first -%}
+{%- assign footer_home_group = site.data["localized-pages"].pages | where: "id", "home" | first -%}
+{%- assign footer_home_target = footer_home_group.locales[page.lang] | default: "/" -%}
+{%- assign footer_home_language = "en" -%}
+{%- if footer_home_group.locales[page.lang] -%}
+  {%- assign footer_home_language = page.lang -%}
+{%- endif -%}
 <footer>
   <div class="container footer-grid">
-    <a class="logo" href="/" aria-label="{{ footer_i18n.navigation.home | escape }}"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
+    <a class="logo" href="{{ footer_home_target | escape }}" aria-label="{{ footer_i18n.navigation.home | escape }}"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
     <div class="links">
       <a class="link" href="{{ studio_group.locales[page.lang] | escape }}">{{ footer_i18n.navigation.items.studio | escape }}</a>
       <a class="link" href="{{ support_group.locales[page.lang] | escape }}">{{ footer_i18n.navigation.items.support | escape }}</a>
       <a class="link" href="/company/privacy-policy.html" hreflang="en">{{ footer_i18n.footer.privacy | escape }}{% if page.lang != 'en' %} <span class="destination-language">({{ footer_i18n.language.english_only | escape }})</span>{% endif %}</a>
-      <a class="link" href="/" hreflang="en">{{ footer_i18n.footer.home | escape }}{% if page.lang != 'en' %} <span class="destination-language">({{ footer_i18n.language.english_only | escape }})</span>{% endif %}</a>
+      <a class="link" href="{{ footer_home_target | escape }}" hreflang="{{ footer_home_language | escape }}">{{ footer_i18n.footer.home | escape }}{% if page.lang != footer_home_language %} <span class="destination-language">({{ footer_i18n.language.english_only | escape }})</span>{% endif %}</a>
     </div>
   </div>
   <div class="container legal">

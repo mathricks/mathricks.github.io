@@ -1,8 +1,10 @@
 {%- assign header_language = page.lang | default: "en" -%}
 {%- assign header_i18n = site.data.i18n[header_language] | default: site.data.i18n.en -%}
+{%- assign home_group = site.data["localized-pages"].pages | where: "id", "home" | first -%}
+{%- assign home_target = home_group.locales[header_language] | default: "/" -%}
 <header>
     <div class="container nav">
-      <a class="logo" href="/" aria-label="{{ header_i18n.navigation.home | escape }}"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
+      <a class="logo" href="{{ home_target | escape }}" aria-label="{{ header_i18n.navigation.home | escape }}"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
       <nav class="nav-actions" aria-label="{{ header_i18n.navigation.primary | escape }}">
         {%- for item in site.data.navigation %}
         {%- assign navigation_target = item.path -%}

@@ -1,0 +1,23 @@
+{%- assign selection_group = site.data["localized-pages"].pages | where: "id", page.localization_id | first -%}
+{%- assign selection_target = site.data["localized-pages"].origin | append: selection_group.locales[page.lang] -%}
+{%- if page.lang == "de" -%}
+  {%- assign selection_title = "Sprache auswählen" -%}
+  {%- assign selection_label = "Auf Deutsch fortfahren" -%}
+{%- else -%}
+  {%- assign selection_title = "Select language" -%}
+  {%- assign selection_label = "Continue in English" -%}
+{%- endif -%}
+<!DOCTYPE html>
+<html lang="{{ page.lang | escape }}" data-localization-id="{{ page.localization_id | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ selection_title | escape }}</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="{{ selection_target | escape }}">
+  <meta http-equiv="refresh" content="0; url={{ selection_target | escape }}">
+</head>
+<body>
+  <main><a href="{{ selection_target | escape }}">{{ selection_label | escape }}</a></main>
+</body>
+</html>
