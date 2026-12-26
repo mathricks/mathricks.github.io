@@ -830,16 +830,22 @@ startAuto();
     previews.forEach(v => io.observe(v));
 })();
 
-// Keep the static App Store continuation link when the optional QR CDN fails.
-document.querySelectorAll('.qr-wrap[data-qr]').forEach((el) => {
+// QR loading must never delay the carousel, controls, or app previews.
+function renderHomeQRCodes() {
     if (typeof QRCode === 'undefined') return;
-    try {
-        new QRCode(el, {
-            text: el.dataset.qr, width: 96, height: 96,
-            correctLevel: QRCode.CorrectLevel.M,
-            colorDark: '#0e1111', colorLight: '#ffffff'
-        });
-        el.querySelectorAll('img').forEach(img => { img.alt = homeStrings.qr_image; });
-        el.classList.add('qr-ready');
-    } catch (error) { /* The static continuation link remains available. */ }
-});
+    document.querySelectorAll('.qr-wrap[data-qr]').forEach((el) => {
+        if (el.classList.contains('qr-ready')) return;
+        try {
+            new QRCode(el, {
+                text: el.dataset.qr, width: 96, height: 96,
+                correctLevel: QRCode.CorrectLevel.M,
+                colorDark: '#0e1111', colorLight: '#ffffff'
+            });
+            el.querySelectorAll('img').forEach(img => { img.alt = homeStrings.qr_image; });
+            el.classList.add('qr-ready');
+        } catch (error) { /* The static continuation link remains available. */ }
+    });
+}
+const qrLibrary = document.querySelector('script[src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"]');
+if (qrLibrary) qrLibrary.addEventListener('load', renderHomeQRCodes, { once: true });
+renderHomeQRCodes();

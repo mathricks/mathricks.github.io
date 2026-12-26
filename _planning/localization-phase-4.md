@@ -207,14 +207,14 @@ and Organization structured data. The English payload participates in the source
 hash alongside body text and metadata; CI validates the rendered payloads separately
 from common UI strings. The shared theme and reveal scripts own those controls.
 Home retains its slider, keyboard/pointer rocket controls, previews and App Store
-links; optional QR generation has a static localized continuation link when its
+links. Interactive features initialize before the optional QR CDN; QR generation has a static localized continuation link when its
 CDN or scripts are unavailable. Reduced motion stops automatic slide rotation.
 Existing English artwork and gameplay media are reused; untranslated product
 pages and stories are explicitly marked on German pages. Translation does not
 imply that a linked product or its embedded game UI is available in German.
 
 
-PR 2 verification: 110 tests pass (52 validator, 26 generator, 32 Worker), plus
+PR 2 verification: 113 tests pass (52 validator, 26 generator, three home-runtime, 32 Worker), plus
 source/generated-file/script checks and the real Jekyll/built-output gate. The
 209-file preview comparison adds only the three German discovery pages and changes
 the three English discovery pages, two German pilot navigation/footer outputs,
