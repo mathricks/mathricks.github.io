@@ -1,11 +1,11 @@
 {
   "runtime": {
     "game_over": "SPIEL VORBEI",
-    "restart": "Leertaste drücken oder tippen zum Neustart",
-    "high_score": "BEST",
+    "restart": "Leertaste oder Tippen zum Neustart",
+    "high_score": "REKORD",
     "qr_fallback": "Im App Store öffnen",
     "qr_image": "QR-Code zum App Store",
-    "slides": "Startseiten-Slides",
+    "slides": "Startseitenkarussell",
     "slide_bpq": "Bitcoin Puzzle Quest anzeigen",
     "slide_summit": "Summit Numbers anzeigen",
     "slide_rocket": "Raketenspiel anzeigen",
