@@ -212,3 +212,27 @@ CDN or scripts are unavailable. Reduced motion stops automatic slide rotation.
 Existing English artwork and gameplay media are reused; untranslated product
 pages and stories are explicitly marked on German pages. Translation does not
 imply that a linked product or its embedded game UI is available in German.
+
+
+PR 2 verification: 110 tests pass (52 validator, 26 generator, 32 Worker), plus
+source/generated-file/script checks and the real Jekyll/built-output gate. The
+209-file preview comparison adds only the three German discovery pages and changes
+the three English discovery pages, two German pilot navigation/footer outputs,
+home script/style and sitemap. The theme's SECURITY.html revision cache key is
+normalized; product pages and all other assets are unchanged.
+
+Chrome testing covers all six new/migrated pages at 320/390/768/1440px, all eleven
+pairs in both switch directions at 320/1440px (44 transitions), keyboard selection
+and Back, and all 87 non-redirect HTML pages at 320/1440px (174 overflow checks).
+A cramped mobile hero title was fixed by stacking the icon above the heading.
+Shared light/dark/monochrome controls, three carousel slides, mobile/desktop rocket
+controls and restart, localized game-over/HUD copy, muted previews and five QR
+codes were checked. With the optional CDN blocked and Worker absent, the five
+localized App Store continuation links work. Native Chrome no-script testing
+confirmed visible Home/Apps/Games content and both switch directions at 320px;
+reduced-motion emulation stops auto-rotation and preview loading. Debugging and
+viewport overrides were restored. Tests use resized Chrome, not physical devices.
+
+Static discovery switches leave saved app preferences intact. German property-app
+catalog links explicitly select German; English links name the English URL.
+No merge, site deployment, Worker deployment or routing change was performed.

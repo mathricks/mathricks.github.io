@@ -1859,3 +1859,10 @@ footer {
   .localized-home .slide, .localized-home .reveal { transition: none; }
   .localized-home .draw, .localized-home .draw-right { animation: none; transform: none; }
 }
+@media (max-width: 600px) {
+  .localized-home .featured-lockup { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .localized-home .hero h1, .localized-home .hero .featured-title {
+    font-size: clamp(32px, 8vw, 48px);
+    overflow-wrap: normal;
+  }
+}
