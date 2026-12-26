@@ -208,7 +208,8 @@ hash alongside body text and metadata; CI validates the rendered payloads separa
 from common UI strings. The shared theme and reveal scripts own those controls.
 Home retains its slider, keyboard/pointer rocket controls, previews and App Store
 links. Interactive features initialize before the optional QR CDN; QR generation has a static localized continuation link when its
-CDN or scripts are unavailable. Reduced motion stops automatic slide rotation.
+CDN or scripts are unavailable. Reduced motion stops automatic slide rotation. Home script/style URLs are versioned
+to avoid mixing the new pages with previously cached home assets.
 Existing English artwork and gameplay media are reused; untranslated product
 pages and stories are explicitly marked on German pages. Translation does not
 imply that a linked product or its embedded game UI is available in German.
