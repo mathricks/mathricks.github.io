@@ -1,70 +1,21 @@
 ---
-layout: null
+layout: localized-studio
+lang: en
+localization_id: home
+current: home
+title: "Mathricks - Math-Inspired Puzzle Games & Apps"
+description: "Mathricks is an independent studio creating math-inspired puzzle games and apps. Explore Bitcoin Puzzle Quest, Summit Numbers, Entropy: Zero, GridLock: Number Puzzle, and Astrovert."
+styles:
+  - /main-style.css?v=20260824b
+page_data: home
+image: /img/og-mathricks.png
+scripts:
+  - https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js
+  - /js/main.js
 ---
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description"
-    content="Mathricks is an independent studio creating math-inspired puzzle games and apps. Explore Bitcoin Puzzle Quest, Summit Numbers, Entropy: Zero, GridLock: Number Puzzle, and Astrovert." />
-  <link rel="canonical" href="https://mathricks.com/" />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="Mathricks - Math-Inspired Games & Apps" />
-  <meta property="og:description"
-    content="Dive into a world of math-inspired fun. Challenging puzzle games and powerful apps from an independent studio." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://mathricks.com/" />
-  <meta property="og:image" content="https://mathricks.com/img/og-mathricks.png" />
-  <meta property="og:site_name" content="Mathricks" />
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@mathricks" />
-  <meta name="twitter:title" content="Mathricks - Math-Inspired Games & Apps" />
-  <meta name="twitter:description"
-    content="Dive into a world of math-inspired fun. Challenging puzzle games and powerful apps from an independent studio." />
-
-  <!-- JSON-LD Structured Data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Mathricks",
-    "url": "https://mathricks.com",
-    "logo": "https://mathricks.com/favicon.ico",
-    "description": "Independent studio creating math-inspired puzzle games and apps.",
-    "foundingDate": "2010",
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "contactType": "customer support",
-      "url": "https://mathricks.com/support/"
-    },
-    "sameAs": [
-      "https://x.com/mathricks",
-      "https://github.com/mathricks"
-    ]
-  }
-  </script>
-
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/frame.css">
-  <link rel="stylesheet" href="main-style.css?v=20260824b">
-  <title>Mathricks - Math-Inspired Puzzle Games &amp; Apps</title>
-  <!-- Mathricks Analytics (GA4 + click tracking) -->
-  <script src="/js/analytics.js"></script>
-  <script src="/js/theme-init.js"></script>
-  <script src="/js/theme.js" defer></script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-</head>
-
-<body>
-  {% include site-header.html %}
-
-  <main>
-    <section class="hero" aria-labelledby="hero-title-main">
+{%- assign home_i18n = site.data.pages.home[page.lang].runtime -%}
+<section class="hero" aria-labelledby="hero-title-main">
       <div class="hero-slider" id="heroSlider">
 
         <!-- Slide 1: Bitcoin Puzzle Quest -->
@@ -133,14 +84,15 @@ layout: null
           <div class="corner draw" aria-hidden="true"></div>
           <div class="corner-r animate-down draw-right delay" aria-hidden="true"></div>
           <div class="container hero-inner">
-            <h2 id="hero-title-game" class="sr-only">Rocket grid mini game</h2>
+            <h2 id="hero-title-game" class="sr-only">{{ home_i18n.game_title | escape }}</h2>
             <div class="hero-game-pane hero-game-pane-full">
               <div class="game-frame game-frame-bl" aria-hidden="true"></div>
               <div class="game-frame game-frame-tr" aria-hidden="true"></div>
-              <canvas id="rocketGame" class="hero-game-canvas" aria-label="Minimal rocket grid game"></canvas>
-              <div class="hero-game-controls" aria-label="Use ↑ and ↓ keys or drag to adjust course">
-                <button type="button" class="game-key key-up" data-dir="up" aria-label="Move up">↑</button>
-                <button type="button" class="game-key key-down" data-dir="down" aria-label="Move down">↓</button>
+              <canvas id="rocketGame" class="hero-game-canvas" aria-label="{{ home_i18n.game_canvas | escape }}"></canvas>
+              <noscript><p>{{ home_i18n.game_unavailable | escape }}</p></noscript>
+              <div class="hero-game-controls" aria-label="{{ home_i18n.game_controls | escape }}">
+                <button type="button" class="game-key key-up" data-dir="up" aria-label="{{ home_i18n.move_up | escape }}">↑</button>
+                <button type="button" class="game-key key-down" data-dir="down" aria-label="{{ home_i18n.move_down | escape }}">↓</button>
               </div>
             </div>
           </div>
@@ -148,10 +100,10 @@ layout: null
         </div>
 
         <!-- Slider dots -->
-        <div class="slider-dots" role="tablist" aria-label="Hero slides">
-          <button class="dot active" type="button" aria-label="Show Bitcoin Puzzle Quest slide"></button>
-          <button class="dot" type="button" aria-label="Show Summit Numbers slide"></button>
-          <button class="dot" type="button" aria-label="Show Rocket game slide"></button>
+        <div class="slider-dots" role="group" aria-label="{{ home_i18n.slides | escape }}">
+          <button class="dot active" type="button" aria-label="{{ home_i18n.slide_bpq | escape }}"></button>
+          <button class="dot" type="button" aria-label="{{ home_i18n.slide_summit | escape }}"></button>
+          <button class="dot" type="button" aria-label="{{ home_i18n.slide_rocket | escape }}"></button>
         </div>
       </div>
     </section>
@@ -185,10 +137,10 @@ layout: null
               <div class="app-actions">
                 <a class="app-store-link" href="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717" rel="noopener"
                   aria-label="Download Bitcoin Puzzle Quest on the App Store">
-                  <img src="/img/app-store.png" alt="Download on the App Store" class="app-store-badge">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
                 </a>
                 <div class="app-qr">
-                  <div class="qr-wrap" title="Scan to download" aria-label="QR code linking to the App Store" data-qr="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717"></div>
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717"><a class="qr-fallback" href="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
                 </div>
               </div>
             </div>
@@ -210,10 +162,10 @@ layout: null
               <div class="app-actions">
                 <a class="app-store-link" href="https://apps.apple.com/app/id6753334821" rel="noopener"
                   aria-label="Download Summit Numbers on the App Store">
-                  <img src="/img/app-store.png" alt="Download on the App Store" class="app-store-badge">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
                 </a>
                 <div class="app-qr">
-                  <div class="qr-wrap" title="Scan to download" aria-label="QR code linking to the App Store" data-qr="https://apps.apple.com/app/id6753334821"></div>
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/app/id6753334821"><a class="qr-fallback" href="https://apps.apple.com/app/id6753334821" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
                 </div>
               </div>
             </div>
@@ -235,10 +187,10 @@ layout: null
               <div class="app-actions">
                 <a class="app-store-link" href="https://apps.apple.com/app/id6757635585" rel="noopener"
                   aria-label="Download Entropy: Zero on the App Store">
-                  <img src="/img/app-store.png" alt="Download on the App Store" class="app-store-badge">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
                 </a>
                 <div class="app-qr">
-                  <div class="qr-wrap" title="Scan to download" aria-label="QR code linking to the App Store" data-qr="https://apps.apple.com/app/id6757635585"></div>
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/app/id6757635585"><a class="qr-fallback" href="https://apps.apple.com/app/id6757635585" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
                 </div>
               </div>
             </div>
@@ -260,10 +212,10 @@ layout: null
               <div class="app-actions">
                 <a class="app-store-link" href="https://apps.apple.com/us/app/gridlock-number-puzzle/id912871295" rel="noopener"
                   aria-label="Download GridLock: Number Puzzle on the App Store">
-                  <img src="/img/app-store.png" alt="Download on the App Store" class="app-store-badge">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
                 </a>
                 <div class="app-qr">
-                  <div class="qr-wrap" title="Scan to download" aria-label="QR code linking to the App Store" data-qr="https://apps.apple.com/us/app/gridlock-number-puzzle/id912871295"></div>
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/us/app/gridlock-number-puzzle/id912871295"><a class="qr-fallback" href="https://apps.apple.com/us/app/gridlock-number-puzzle/id912871295" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
                 </div>
               </div>
             </div>
@@ -285,10 +237,10 @@ layout: null
               <div class="app-actions">
                 <a class="app-store-link" href="https://apps.apple.com/gb/app/astrovert/id6502262535" rel="noopener"
                   aria-label="Download Astrovert on the App Store">
-                  <img src="/img/app-store.png" alt="Download on the App Store" class="app-store-badge">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
                 </a>
                 <div class="app-qr">
-                  <div class="qr-wrap" title="Scan to download" aria-label="QR code linking to the App Store" data-qr="https://apps.apple.com/gb/app/astrovert/id6502262535"></div>
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/gb/app/astrovert/id6502262535"><a class="qr-fallback" href="https://apps.apple.com/gb/app/astrovert/id6502262535" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
                 </div>
               </div>
             </div>
@@ -297,41 +249,3 @@ layout: null
         </div>
       </div>
     </section>
-
-  </main>
-
-  <footer>
-    <div class="container footer-grid">
-      <a class="logo logo-muted" href="/" aria-label="Mathricks home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
-      <div class="links">
-        <a class="link" href="/blog/">Notes</a>
-        <a class="link" href="/company/">Studio</a>
-        <a class="link" href="https://mathricks.com/support">Support</a>
-        <span class="footer-separator">|</span>
-      </div>
-    </div>
-    <div class="container legal">
-      © 2010-2026, Mathricks&trade;. All rights reserved.<br>
-      Contact: info [at] mathricks [dot] com
-    </div>
-  </footer>
-  <script src="/js/consent.js"></script>
-  <script src="js/main.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script>
-    // QR codes are declared on the markup (data-qr) so cards stay self-describing.
-    (function () {
-      if (typeof QRCode === 'undefined') return;
-      document.querySelectorAll('.qr-wrap[data-qr]').forEach(function (el) {
-        new QRCode(el, {
-          text: el.dataset.qr,
-          width: 96, height: 96,
-          correctLevel: QRCode.CorrectLevel.M,
-          colorDark: '#0e1111', colorLight: '#ffffff'
-        });
-      });
-    })();
-  </script>
-</body>
-
-</html>

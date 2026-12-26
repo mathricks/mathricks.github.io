@@ -1,6 +1,6 @@
 # Phase 4: German discovery pages
 
-Status: approved implementation plan; PR 1 foundation prepared for review. Phase 3 is complete through PR #14: eight
+Status: PR 1 merged; PR 2 discovery pages prepared for review. Phase 3 is complete through PR #14: eight
 German/English page pairs are published, preference persistence is deployed, and
 Localization validation is required on main. The scope and sequence below define the next implementation phase.
 
@@ -153,8 +153,8 @@ routing, and a passing required gate plus documented browser/live verification.
 
 Public PR descriptions stay short: behavior, concise validation and any material
 limitation. Keep deployment/version identifiers and rollback records in private
-release notes. The next implementation task is PR 1's registry/validator and shell
-foundation; do not begin by duplicating the homepage or widening Worker routes.
+release notes. PR 2 builds on the merged foundation. Selector dispatch and preference
+persistence for discovery pages remain in the subsequent implementation slices.
 
 
 ## PR 1 foundation contract
@@ -192,3 +192,23 @@ and English source-hash coverage are part of PR 2, before these hooks carry
 translated content. Existing common UI dictionaries stay unchanged. Header logos
 and footer Home links resolve the registered `home` locale once that pair is
 published; until then they retain `/` and the existing English-only footer label.
+
+
+## PR 2 implementation
+
+Home, Apps and Games now use the localized shell with complete German sources,
+reciprocal metadata, sitemap alternates and reviewed English source hashes. The
+three new groups use static switches. Canonical discovery paths stay outside the
+Worker's generated direct-switch map, which remains byte-identical to the existing
+eight groups. No routes or selector endpoints are added by this PR.
+
+Home copy in `_data/pages/home/<locale>.json` supplies localized runtime labels
+and Organization structured data. The English payload participates in the source
+hash alongside body text and metadata; CI validates the rendered payloads separately
+from common UI strings. The shared theme and reveal scripts own those controls.
+Home retains its slider, keyboard/pointer rocket controls, previews and App Store
+links; optional QR generation has a static localized continuation link when its
+CDN or scripts are unavailable. Reduced motion stops automatic slide rotation.
+Existing English artwork and gameplay media are reused; untranslated product
+pages and stories are explicitly marked on German pages. Translation does not
+imply that a linked product or its embedded game UI is available in German.

@@ -10,7 +10,8 @@
 <footer>
   <div class="container footer-grid">
     <a class="logo" href="{{ footer_home_target | escape }}" aria-label="{{ footer_i18n.navigation.home | escape }}"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
-    <div class="links">
+    <div class="links">{% if page.localization_id == 'home' %}
+      <a class="link" href="/blog/" hreflang="en">{{ footer_i18n.navigation.items.notes | escape }}{% if page.lang != 'en' %} <span class="destination-language">({{ footer_i18n.language.english_only | escape }})</span>{% endif %}</a>{% endif %}
       <a class="link" href="{{ studio_group.locales[page.lang] | escape }}">{{ footer_i18n.navigation.items.studio | escape }}</a>
       <a class="link" href="{{ support_group.locales[page.lang] | escape }}">{{ footer_i18n.navigation.items.support | escape }}</a>
       <a class="link" href="/company/privacy-policy.html" hreflang="en">{{ footer_i18n.footer.privacy | escape }}{% if page.lang != 'en' %} <span class="destination-language">({{ footer_i18n.language.english_only | escape }})</span>{% endif %}</a>

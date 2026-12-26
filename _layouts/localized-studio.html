@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% include localized-head.html %}{% if page.structured_data %}
+  {% assign page_content = site.data.pages[page.page_data][page.lang] %}{% include localized-head.html %}{% if page_content.structured_data %}
+  <script type="application/ld+json">{{ page_content.structured_data | jsonify | replace: '<', '\u003c' }}</script>{% elsif page.structured_data %}
   <script type="application/ld+json">{{ page.structured_data | jsonify | replace: '<', '\u003c' }}</script>{% endif %}
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/frame.css">
   {% for stylesheet in page.styles %}<link rel="stylesheet" href="{{ stylesheet | escape }}">
   {% endfor %}<link rel="stylesheet" href="/css/localization.css">
-  {% include ui-strings.html %}
+  {% include ui-strings.html %}{% if page_content.runtime %}
+  <script type="application/json" id="mathricks-page-strings">{{ page_content.runtime | jsonify | replace: '<', '\u003c' }}</script>{% endif %}
   <script src="/js/analytics.js"></script>
   <script src="/js/consent.js"></script>
   <script src="/js/theme-init.js"></script>
   <script src="/js/theme.js" defer></script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <noscript><style>
-    .localized-studio .reveal { opacity: 1; transform: none; }
+    .localized-studio .reveal { opacity: 1; transform: none; }{% if page.localization_id == 'home' %}
+    .localized-home .hero-slider { min-height: 0; }
+    .localized-home .slide { position: relative; opacity: 1; transform: none; pointer-events: auto; }
+    .localized-home .slider-dots, .localized-home .hero-game-controls { display: none; }{% endif %}
   </style></noscript>
 </head>
-<body class="localized-studio">
+<body class="localized-studio{% if page.localization_id == 'home' %} localized-home{% endif %}">
   {% include site-header.html current=page.current %}
   <main>
 {{ content }}

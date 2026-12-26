@@ -1,23 +1,6 @@
-// Theme toggle with system preference + persistence
-const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-const savedTheme = localStorage.getItem('theme');
-const root = document.documentElement;
-const applyTheme = (t) => {
-    if (t === 'light') {
-        root.setAttribute('data-theme', 'light');
-        toggle.textContent = '🌙';   /* sun icon for light mode */
-    } else {
-        root.removeAttribute('data-theme');
-        toggle.textContent = '☀️';   /* moon icon for dark mode */
-    }
-    localStorage.setItem('theme', t);
-};
-const toggle = document.getElementById('themeToggle');
-applyTheme(savedTheme || (prefersLight ? 'light' : 'dark'));
-toggle.addEventListener('click', () => {
-    const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-    applyTheme(current === 'light' ? 'dark' : 'light');
-});
+// Page-specific copy is separate from the shared navigation/consent dictionary.
+const homeStrings = JSON.parse(document.getElementById('mathricks-page-strings').textContent);
+const homeReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Hero slider
 const slides = Array.from(document.querySelectorAll('.hero .slide'));
 const dots = Array.from(document.querySelectorAll('.slider-dots .dot'));
@@ -27,15 +10,19 @@ let slideIndex = 0;
 let sliderPaused = false;
 function goSlide(i) {
     slides[slideIndex].classList.remove('active');
+    slides[slideIndex].inert = true;
+    dots[slideIndex].setAttribute('aria-pressed', 'false');
     dots[slideIndex].classList.remove('active');
     slideIndex = (i + slides.length) % slides.length;
     slides[slideIndex].classList.add('active');
+    slides[slideIndex].inert = false;
+    dots[slideIndex].setAttribute('aria-pressed', 'true');
     dots[slideIndex].classList.add('active');
 }
 let sliderTimer = null;
 let autoRestartTimeout = null;
 function startAuto() {
-    if (sliderPaused || autoSlides.length < 2) return;
+    if (homeReducedMotion || sliderPaused || autoSlides.length < 2) return;
     clearInterval(sliderTimer);
     sliderTimer = setInterval(() => {
         if (sliderPaused || slideIndex === gameSlideIndex) return;
@@ -65,6 +52,8 @@ dots.forEach((d, i) => d.addEventListener('click', () => {
 
     goSlide(i);
 }));
+slides.forEach((slide, i) => { slide.inert = i !== slideIndex; });
+dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === slideIndex)));
 startAuto();
 
 // Touch swipe support for hero slider
@@ -642,7 +631,7 @@ startAuto();
         ctx.font = `600 ${Math.max(12, Math.min(width, height) * 0.032)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif`;
         ctx.fillStyle = isBw ? isBwLight ? 'rgba(0,0,0,0.82)' : 'rgba(255,255,255,0.86)' : isLight ? 'rgba(20,33,43,0.7)' : 'rgba(255,255,255,0.82)';
         ctx.globalAlpha = 0.9;
-        ctx.fillText(`HI ${hiStr}  ${scoreStr}`, width - pad, pad);
+        ctx.fillText(`${homeStrings.high_score} ${hiStr}  ${scoreStr}`, width - pad, pad);
 
         if (gameOver) {
             // Game over banner in the center
@@ -650,11 +639,11 @@ startAuto();
             ctx.textBaseline = 'middle';
             ctx.font = `600 ${Math.max(20, Math.min(width, height) * 0.06)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif`;
             ctx.globalAlpha = isBw ? 0.92 : isLight ? 0.85 : 0.9;
-            ctx.fillText('GAME OVER', width / 2, height / 2 - 24);
+            ctx.fillText(homeStrings.game_over, width / 2, height / 2 - 24, width - pad * 2);
 
             ctx.font = `500 ${Math.max(11, Math.min(width, height) * 0.03)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif`;
             ctx.globalAlpha = isBw ? 0.82 : isLight ? 0.75 : 0.8;
-            ctx.fillText('Press Space or Tap to restart', width / 2, height / 2 + 16);
+            ctx.fillText(homeStrings.restart, width / 2, height / 2 + 16, width - pad * 2);
         }
         ctx.restore();
     }
@@ -816,13 +805,6 @@ startAuto();
 
     requestAnimationFrame(loop);
 })();
-const obs = new IntersectionObserver(entries => {
-    for (const e of entries) {
-        if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
-    }
-}, { threshold: .15 });
-document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-
 // App card previews: fetch and play the muted clip only while the card is on
 (function () {
     const previews = Array.from(document.querySelectorAll('.app-media-el[data-src]'));
@@ -847,3 +829,17 @@ document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
     previews.forEach(v => io.observe(v));
 })();
+
+// Keep the static App Store continuation link when the optional QR CDN fails.
+document.querySelectorAll('.qr-wrap[data-qr]').forEach((el) => {
+    if (typeof QRCode === 'undefined') return;
+    try {
+        new QRCode(el, {
+            text: el.dataset.qr, width: 96, height: 96,
+            correctLevel: QRCode.CorrectLevel.M,
+            colorDark: '#0e1111', colorLight: '#ffffff'
+        });
+        el.querySelectorAll('img').forEach(img => { img.alt = homeStrings.qr_image; });
+        el.classList.add('qr-ready');
+    } catch (error) { /* The static continuation link remains available. */ }
+});

@@ -62,8 +62,13 @@ class LocalizationTests(unittest.TestCase):
                     if item["id"] == fields["current"]:
                         attrs += ' aria-current="page"'
                     links += f'<a href="{dest or item["path"]}"{attrs}>{label}</a>'
-                switches = ''.join(f'<a class="language-option" href="{target}?lang={lang}" lang="{lang}" hreflang="{lang}"' + (' aria-current="page"' if lang == language else '') + f'>{lang.upper()}</a>' for lang, target in group["locales"].items())
+                switches = ''.join(f'<a class="language-option" href="{target}{"?lang=" + lang if group.get("switch_mode", "direct") == "direct" else ""}" lang="{lang}" hreflang="{lang}"' + (' aria-current="page"' if lang == language else '') + f'>{lang.upper()}</a>' for lang, target in group["locales"].items())
                 page = f'<html lang="{language}" data-localization-id="{group["id"]}"><head><title>{escape(fields["title"])}</title><link rel="canonical" href="{url}">{alternates}{metadata}<script id="mathricks-ui-strings" type="application/json">{json.dumps(dictionaries[language])}</script></head><body><nav class="nav-actions" aria-label="Primary">{links}{switches}<button id="themeToggle"></button></nav></body></html>'
+                if fields.get("page_data"):
+                    data = localization.page_data(self.root, fields, language)
+                    page = page.replace('</head>', '<script id="mathricks-page-strings" type="application/json">' +
+                                        json.dumps(data["runtime"]) + '</script><script type="application/ld+json">' +
+                                        json.dumps(data["structured_data"]) + '</script></head>')
                 localization.page_file(self.site, path).write_text(page)
 
 
@@ -78,7 +83,7 @@ class LocalizationTests(unittest.TestCase):
             localization.validate(self.root, self.site)
 
     def test_existing_pages_and_built_site_are_valid(self):
-        self.assertEqual(localization.validate(self.root, self.site), 8)
+        self.assertEqual(localization.validate(self.root, self.site), 11)
 
     def test_unknown_language(self):
         self.change_json("_data/localized-pages.json", lambda d: d["languages"].append("fr"))
@@ -157,18 +162,18 @@ class LocalizationTests(unittest.TestCase):
         self.assert_invalid("Internal files were published")
 
     def test_shared_header_active_item(self):
-        source = self.root / "apps.html"
+        source = self.root / "fixture-header.html"
         source.write_text('{% include site-header.html current="apps" %}')
         items = json.loads((self.root / "_data/navigation.json").read_text())
         labels = json.loads((self.root / "_data/i18n/en.json").read_text())["navigation"]["items"]
         links = ''.join(f'<a href="{item["path"]}"' +
                         (' aria-current="page"' if item["id"] == "apps" else '') +
                         f'>{labels[item["id"]]}</a>' for item in items)
-        page = self.site / "apps.html"
+        page = self.site / "fixture-header.html"
         html = '<html lang="en"><nav class="nav-actions" aria-label="Primary">' + links + \
                '</nav><button id="themeToggle"></button></html>'
         page.write_text(html)
-        self.assertEqual(localization.validate(self.root, self.site), 8)
+        self.assertEqual(localization.validate(self.root, self.site), 11)
         page.write_text(html.replace(' aria-current="page"', ''))
         self.assert_invalid("Incorrect primary navigation item apps")
 
@@ -275,7 +280,7 @@ class LocalizationTests(unittest.TestCase):
 
     def test_static_switches_are_query_free(self):
         self.stage_switches("static", fallbacks=False)
-        self.assertEqual(localization.validate(self.root, self.site), 8)
+        self.assertEqual(localization.validate(self.root, self.site), 11)
         page = self.site / "company/index.html"
         page.write_text(page.read_text().replace('href="/de/company/" lang="de"',
                                                 'href="/de/company/?lang=de" lang="de"'))
@@ -283,11 +288,11 @@ class LocalizationTests(unittest.TestCase):
 
     def test_static_mode_can_stage_fallbacks_before_activation(self):
         self.stage_switches("static")
-        self.assertEqual(localization.validate(self.root, self.site), 8)
+        self.assertEqual(localization.validate(self.root, self.site), 11)
 
     def test_selector_switches_resolve_only_to_registered_actions(self):
         self.stage_switches()
-        self.assertEqual(localization.validate(self.root, self.site), 8)
+        self.assertEqual(localization.validate(self.root, self.site), 11)
         page = self.site / "company/index.html"
         page.write_text(page.read_text().replace('href="/language/studio/de/"', 'href="/de/company/"'))
         self.assert_invalid("language switch target")
@@ -357,6 +362,47 @@ class LocalizationTests(unittest.TestCase):
         page.write_text(page.read_text().replace('</urlset>',
             '<url><loc>https://mathricks.com/language/studio/de/</loc></url></urlset>'))
         self.assert_invalid("Selection paths must not appear in sitemap")
+
+    def test_stale_home_runtime_source_review(self):
+        self.change_json('_data/pages/home/en.json', lambda d: d['runtime'].update({'restart': 'New restart copy'}))
+        self.assert_invalid('Stale translation source review')
+
+    def test_stale_structured_source_review(self):
+        self.change_json('_data/pages/home/en.json', lambda d: d['structured_data'].update({'description': 'Changed source facts'}))
+        self.assert_invalid('Stale translation source review')
+
+    def test_runtime_payload_is_separate_and_localized(self):
+        page = self.site / 'de/index.html'
+        page.write_text(page.read_text().replace('SPIEL VORBEI', 'GAME OVER'))
+        self.assert_invalid('Incorrect page runtime strings')
+
+    def test_structured_data_cannot_drift(self):
+        page = self.site / 'de/index.html'
+        page.write_text(page.read_text().replace('Kundenservice', 'customer support'))
+        self.assert_invalid('Incorrect page structured data')
+
+    def test_required_runtime_key_cannot_be_removed_from_both_locales(self):
+        for lang in ['en', 'de']:
+            self.change_json(f'_data/pages/home/{lang}.json', lambda d: d['runtime'].pop('restart'))
+        self.assert_invalid('Missing home runtime strings')
+
+    def test_page_strings_reject_markup(self):
+        self.change_json('_data/pages/home/de.json', lambda d: d['runtime'].update({'restart': '<b>Neustart</b>'}))
+        self.assert_invalid('plain text')
+
+    def test_page_specific_dictionary_keys_match(self):
+        self.change_json('_data/pages/home/de.json', lambda d: d['runtime'].update({'extra': 'Zusatz'}))
+        self.assert_invalid('Page runtime dictionary key mismatch')
+
+    def test_home_video_assets_are_checked(self):
+        page = self.site / 'de/index.html'
+        page.write_text(page.read_text() + '<video poster="/missing-poster.jpg" data-src="/missing-preview.mp4"></video>')
+        self.assert_invalid('Missing localized asset')
+
+    def test_static_discovery_links_do_not_save_preferences(self):
+        page = self.site / 'de/apps/index.html'
+        page.write_text(page.read_text().replace('href="/apps.html" lang="en"', 'href="/apps.html?lang=en" lang="en"'))
+        self.assert_invalid('language switch target')
 
 
 if __name__ == "__main__":

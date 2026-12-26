@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ canonical_url | escape }}">
   <meta property="og:site_name" content="Mathricks">
-  <meta name="twitter:card" content="summary">
+  {% if page.image %}<meta property="og:image" content="{{ site.data['localized-pages'].origin | append: page.image | escape }}">
+  <meta name="twitter:card" content="summary_large_image">{% else %}<meta name="twitter:card" content="summary">{% endif %}
   <meta name="twitter:site" content="@mathricks">
   <meta name="twitter:title" content="{{ page.title | escape }}">
   <meta name="twitter:description" content="{{ page.description | escape }}">

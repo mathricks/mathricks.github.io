@@ -1,0 +1,40 @@
+{
+  "runtime": {
+    "game_over": "SPIEL VORBEI",
+    "restart": "Leertaste drücken oder tippen zum Neustart",
+    "high_score": "BEST",
+    "qr_fallback": "Im App Store öffnen",
+    "qr_image": "QR-Code zum App Store",
+    "slides": "Startseiten-Slides",
+    "slide_bpq": "Bitcoin Puzzle Quest anzeigen",
+    "slide_summit": "Summit Numbers anzeigen",
+    "slide_rocket": "Raketenspiel anzeigen",
+    "game_title": "Kleines Raketenspiel im Raster",
+    "game_canvas": "Minimalistisches Raketenspiel im Raster",
+    "game_controls": "Mit ↑ und ↓ oder durch Ziehen den Kurs ändern",
+    "move_up": "Nach oben bewegen",
+    "move_down": "Nach unten bewegen",
+    "scan": "Zum Herunterladen scannen",
+    "qr_code": "QR-Code zum App Store",
+    "app_store_badge": "Im App Store laden",
+    "game_unavailable": "Das Raketenspiel benötigt JavaScript. Alle Spiele und Apps kannst du unten weiterhin entdecken."
+  },
+  "structured_data": {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Mathricks",
+    "url": "https://mathricks.com",
+    "logo": "https://mathricks.com/favicon.ico",
+    "description": "Unabhängiges Studio für mathematisch inspirierte Rätselspiele und Apps.",
+    "foundingDate": "2010",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "Kundenservice",
+      "url": "https://mathricks.com/de/support/"
+    },
+    "sameAs": [
+      "https://x.com/mathricks",
+      "https://github.com/mathricks"
+    ]
+  }
+}

@@ -38,7 +38,8 @@ export function generateManifest(registry) {
       }
       paths.add(path);
     }
-    return { default: page.default, redirect: page.redirect, alt: locales };
+    return (!page.switch_mode || page.switch_mode === 'direct')
+      ? { default: page.default, redirect: page.redirect, alt: locales } : null;
   });
   // Frontend staging only. Keep the deployed Worker manifest unchanged; selector
   // dispatch will be introduced with its scoped route in the service PR.
@@ -75,7 +76,7 @@ export function generateManifest(registry) {
     '// Run: node _scripts/generate-language-manifest.mjs\n' +
     '// Aliases stay with GitHub Pages; only canonical paths enter the Worker.\n' +
     '// Manual groups save explicit choices but never negotiate a language.\n' +
-    `export const PAGE_GROUPS = ${JSON.stringify(groups, null, 2)};\n`;
+    `export const PAGE_GROUPS = ${JSON.stringify(groups.filter(Boolean), null, 2)};\n`;
 }
 
 async function main() {

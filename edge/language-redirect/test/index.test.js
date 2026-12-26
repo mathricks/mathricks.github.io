@@ -360,3 +360,13 @@ test('route configuration preserves app patterns and limits new routes to pilot 
     'mathricks.com/de/company/*', 'mathricks.com/de/support/*',
   ]);
 });
+
+test('static discovery pages stay outside language negotiation and preference persistence', () => {
+  for (const path of ['/', '/de/', '/apps.html', '/de/apps/', '/games.html', '/de/games/']) {
+    for (const choice of ['en', 'de']) {
+      for (const query of ['', '?lang=' + choice]) {
+        assert.equal(decide(page(path + query, { Cookie: 'lang=' + choice, 'Accept-Language': choice })), null, path);
+      }
+    }
+  }
+});

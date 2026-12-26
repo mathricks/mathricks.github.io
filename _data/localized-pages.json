@@ -99,6 +99,57 @@
           "sha256": "40ddae3e36bf9e785d4db77f52083b3fb92c8d1341a776537409e6d6570562a0"
         }
       }
+    },
+    {
+      "id": "home",
+      "default": "en",
+      "redirect": "manual",
+      "switch_mode": "static",
+      "locales": {
+        "en": "/",
+        "de": "/de/"
+      },
+      "aliases": {},
+      "reviewed_source": {
+        "de": {
+          "language": "en",
+          "sha256": "a1d6d93d789fea7ed9d9c51b0b8969b1c70075ed461f73749b2fe92e14d3c164"
+        }
+      }
+    },
+    {
+      "id": "apps",
+      "default": "en",
+      "redirect": "manual",
+      "switch_mode": "static",
+      "locales": {
+        "en": "/apps.html",
+        "de": "/de/apps/"
+      },
+      "aliases": {},
+      "reviewed_source": {
+        "de": {
+          "language": "en",
+          "sha256": "6c6b0291ab6411f2c42a62f2174a74b2393eec8607f9fee0d63dad0f6637ba6a"
+        }
+      }
+    },
+    {
+      "id": "games",
+      "default": "en",
+      "redirect": "manual",
+      "switch_mode": "static",
+      "locales": {
+        "en": "/games.html",
+        "de": "/de/games/"
+      },
+      "aliases": {},
+      "reviewed_source": {
+        "de": {
+          "language": "en",
+          "sha256": "d4eb0f6b3cc66c03f3175f3efa132e84288c0932799baf09db8b6dddc4cdd2bd"
+        }
+      }
     }
   ]
 }
