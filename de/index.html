@@ -1,0 +1,244 @@
+---
+layout: localized-studio
+lang: de
+localization_id: home
+current: home
+title: "Mathricks – Mathematisch inspirierte Rätselspiele & Apps"
+description: "Mathricks ist ein unabhängiges Studio für mathematisch inspirierte Rätselspiele und Apps. Entdecke Bitcoin Puzzle Quest, Summit Numbers, Entropy: Zero, GridLock: Number Puzzle und Astrovert."
+styles:
+  - /main-style.css?v=localization-4-2
+page_data: home
+image: /img/og-mathricks.png
+scripts:
+  - /js/main.js?v=localization-4-2
+  - https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js
+---
+
+{%- assign home_i18n = site.data.pages.home[page.lang].runtime -%}
+<section class="hero" aria-labelledby="hero-title-main">
+      <div class="hero-slider" id="heroSlider">
+
+        <!-- Slide 1: Bitcoin Puzzle Quest -->
+        <div class="slide active featured-slide featured-slide-bpq" aria-labelledby="hero-title-main">
+          <div class="corner draw" aria-hidden="true"></div>
+          <div class="corner-r animate-down draw-right delay" aria-hidden="true"></div>
+          <div class="container hero-inner">
+            <div class="featured-copy">
+              <div class="featured-lockup">
+                <img src="/img/game2-logo.png" alt="App-Symbol von Bitcoin Puzzle Quest" class="featured-app-icon">
+                <div>
+                  <h1 id="hero-title-main"><a href="/bpq/">Bitcoin Puzzle Quest <span class="destination-language">(Nur auf Englisch)</span></a></h1>
+                </div>
+              </div>
+              <p class="featured-announcement">
+                <strong><a href="/bpq/puzzles/135/">Rätsel 135 wurde gelöst. <span class="destination-language">(Nur auf Englisch)</span></a></strong>
+                Die Belohnung von 13,5 BTC (bei Veröffentlichung im Wert von 870.966 US-Dollar) wurde abgeholt.
+                Noch immer warten <strong>903 BTC in 77 offenen Rätseln</strong>.
+                Möchtest du den nächsten Schlüssel finden?
+              </p>
+              <div class="featured-actions">
+                <a class="cta" id="download-bpq"
+                  href="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717" rel="noopener">App laden</a>
+              </div>
+              <div class="featured-facts" aria-label="Bitcoin Puzzle Quest auf einen Blick">
+                <span>iOS</span>
+                <span>Offline</span>
+                <span>BTC-BELOHNUNGEN</span>
+              </div>
+            </div>
+          </div>
+          <div class="signature">Mathricks<sup class="name-mark">&trade;</sup> Studio</div>
+        </div>
+
+        <!-- Slide 2: Summit Numbers -->
+        <div class="slide featured-slide featured-slide-summit" aria-labelledby="hero-title-summit">
+          <div class="corner draw" aria-hidden="true"></div>
+          <div class="corner-r animate-down draw-right delay" aria-hidden="true"></div>
+          <div class="container hero-inner">
+            <div class="featured-copy">
+              <div class="featured-label">Spiel im Fokus</div>
+              <div class="featured-lockup">
+                <img src="/img/game4-logo.png" alt="App-Symbol von Summit Numbers" class="featured-app-icon">
+                <div>
+                  <h2 id="hero-title-summit" class="featured-title"><a href="/summit/">Summit Numbers <span class="destination-language">(Nur auf Englisch)</span></a></h2>
+                </div>
+              </div>
+              <p>Baue Zahlengipfel auf einem Spielfeld mit verbundenen Rändern, halte deine Serie und teile denselben Aufstieg mit Freunden.</p>
+              <div class="featured-actions">
+                <a class="cta" id="download-summit" href="https://apps.apple.com/app/id6753334821" rel="noopener">App laden</a>
+              </div>
+              <div class="featured-facts" aria-label="Summit Numbers auf einen Blick">
+                <span>iOS</span>
+                <span>Rätsel zum Teilen</span>
+                <span>Kurze Spielrunden</span>
+              </div>
+            </div>
+          </div>
+          <div class="signature">Mathricks<sup class="name-mark">&trade;</sup> Studio</div>
+        </div>
+
+        <!-- Slide 3: Rocket Grid Game -->
+        <div class="slide game-slide" aria-labelledby="hero-title-game">
+          <div class="corner draw" aria-hidden="true"></div>
+          <div class="corner-r animate-down draw-right delay" aria-hidden="true"></div>
+          <div class="container hero-inner">
+            <h2 id="hero-title-game" class="sr-only">{{ home_i18n.game_title | escape }}</h2>
+            <div class="hero-game-pane hero-game-pane-full">
+              <div class="game-frame game-frame-bl" aria-hidden="true"></div>
+              <div class="game-frame game-frame-tr" aria-hidden="true"></div>
+              <canvas id="rocketGame" class="hero-game-canvas" aria-label="{{ home_i18n.game_canvas | escape }}"></canvas>
+              <noscript><p>{{ home_i18n.game_unavailable | escape }}</p></noscript>
+              <div class="hero-game-controls" aria-label="{{ home_i18n.game_controls | escape }}">
+                <button type="button" class="game-key key-up" data-dir="up" aria-label="{{ home_i18n.move_up | escape }}">↑</button>
+                <button type="button" class="game-key key-down" data-dir="down" aria-label="{{ home_i18n.move_down | escape }}">↓</button>
+              </div>
+            </div>
+          </div>
+          <div class="signature">Mathricks<sup class="name-mark">&trade;</sup> Studio</div>
+        </div>
+
+        <!-- Slider dots -->
+        <div class="slider-dots" role="group" aria-label="{{ home_i18n.slides | escape }}">
+          <button class="dot active" type="button" aria-label="{{ home_i18n.slide_bpq | escape }}"></button>
+          <button class="dot" type="button" aria-label="{{ home_i18n.slide_summit | escape }}"></button>
+          <button class="dot" type="button" aria-label="{{ home_i18n.slide_rocket | escape }}"></button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Apps List -->
+    <section class="section" id="apps-list">
+      <div class="container reveal">
+        <div class="eyebrow">Unser Angebot</div>
+        <h2>Mathematisch inspirierte Erlebnisse für alle.</h2>
+        <div class="stat-line"><span class="num">12.000+</span>Downloads unserer Spiele und Apps</div>
+        <p style="color: var(--muted); margin: 0 0 22px;">
+          Du suchst die vollständigen Kataloge? <a class="read-more" href="/de/apps/">Alle Apps</a> ·
+          <a class="read-more" href="/de/games/">Alle Spiele</a>
+        </p>
+
+        <div class="apps-grid">
+          <!-- Bitcoin Puzzle Quest -->
+          <article class="card frame frame-hover frame-inside app-card app-card-bpq">
+            <a class="app-media" href="/bpq/" tabindex="-1" aria-hidden="true">
+              <video class="app-media-el" poster="/img/preview-bpq.jpg" data-src="/bpq/gameplay.mp4"
+                muted loop playsinline preload="none" aria-hidden="true"></video>
+            </a>
+            <div class="app-body">
+              <div class="app-head">
+                <img src="/img/game2-logo.png" alt="App-Symbol von Bitcoin Puzzle Quest" class="app-logo" width="46" height="46">
+                <h3>Bitcoin Puzzle Quest</h3>
+              </div>
+              <p>Gehe dem legendären kryptografischen 1000-BTC-Rätsel in einer privaten Offline-Spielumgebung nach. Erzeuge Schlüssel per Tippen, klettere in globalen Ranglisten nach oben und feiere große Funde. <a href="/bpq/" class="read-more">Mehr erfahren <span class="destination-language">(Nur auf Englisch)</span></a></p>
+              <div class="app-actions">
+                <a class="app-store-link" href="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717" rel="noopener"
+                  aria-label="Bitcoin Puzzle Quest im App Store laden">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
+                </a>
+                <div class="app-qr">
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717"><a class="qr-fallback" href="https://itunes.apple.com/us/app/bitcoin-puzzle-quest/id6744828717" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Summit Numbers -->
+          <article class="card frame frame-hover frame-inside app-card app-card-summit">
+            <a class="app-media app-media-art" href="/summit/" tabindex="-1" aria-hidden="true">
+              <img class="app-media-el" src="/img/preview-summit.jpg" alt="" width="640" height="640"
+                loading="lazy" decoding="async">
+            </a>
+            <div class="app-body">
+              <div class="app-head">
+                <img src="/img/game4-logo.png" alt="App-Symbol von Summit Numbers" class="app-logo" width="46" height="46">
+                <h3>Summit Numbers</h3>
+              </div>
+              <p>Ein schnelles Rätsel rund ums Addieren. Baue Zahlengipfel, halte deine Serie und teile denselben Aufstieg mit Freunden. <a href="/summit/" class="read-more">Mehr erfahren <span class="destination-language">(Nur auf Englisch)</span></a></p>
+              <div class="app-actions">
+                <a class="app-store-link" href="https://apps.apple.com/app/id6753334821" rel="noopener"
+                  aria-label="Summit Numbers im App Store laden">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
+                </a>
+                <div class="app-qr">
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/app/id6753334821"><a class="qr-fallback" href="https://apps.apple.com/app/id6753334821" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Entropy: Zero -->
+          <article class="card frame frame-hover frame-inside app-card app-card-entropy">
+            <a class="app-media app-media-art" href="/entropy/" tabindex="-1" aria-hidden="true">
+              <img class="app-media-el" src="/img/preview-entropy.jpg" alt="" width="640" height="640"
+                loading="lazy" decoding="async">
+            </a>
+            <div class="app-body">
+              <div class="app-head">
+                <img src="/img/game5-logo.png" alt="App-Symbol von Entropy: Zero" class="app-logo" width="46" height="46">
+                <h3>Entropy: Zero</h3>
+              </div>
+              <p>Soziale Medien zerstreuen deine Aufmerksamkeit. Entropy: Zero schärft sie. Schluss mit endlosem Scrollen: Dieses Rätsel bringt deinen Kopf vom Nebel in den Flow. <a href="/entropy/" class="read-more">Mehr erfahren <span class="destination-language">(Nur auf Englisch)</span></a></p>
+              <div class="app-actions">
+                <a class="app-store-link" href="https://apps.apple.com/app/id6757635585" rel="noopener"
+                  aria-label="Entropy: Zero im App Store laden">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
+                </a>
+                <div class="app-qr">
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/app/id6757635585"><a class="qr-fallback" href="https://apps.apple.com/app/id6757635585" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- GridLock: Number Puzzle -->
+          <article class="card frame frame-hover frame-inside app-card app-card-gridlock">
+            <a class="app-media app-media-art" href="/gridlock/" tabindex="-1" aria-hidden="true">
+              <img class="app-media-el" src="/img/preview-gridlock.jpg" alt="" width="640" height="640"
+                loading="lazy" decoding="async">
+            </a>
+            <div class="app-body">
+              <div class="app-head">
+                <img src="/img/gridlock-icon.png" alt="App-Symbol von GridLock: Number Puzzle" class="app-logo" width="46" height="46">
+                <h3>GridLock: Number Puzzle</h3>
+              </div>
+              <p>Ein Zahlenrätsel, das einfacher wirkt, als es ist. Springe waagerecht und senkrecht doppelt, diagonal einfach, und nutze x2-Bonusfelder für neue Bestleistungen. <a href="/gridlock/" class="read-more">Mehr erfahren <span class="destination-language">(Nur auf Englisch)</span></a></p>
+              <div class="app-actions">
+                <a class="app-store-link" href="https://apps.apple.com/us/app/gridlock-number-puzzle/id912871295" rel="noopener"
+                  aria-label="GridLock: Number Puzzle im App Store laden">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
+                </a>
+                <div class="app-qr">
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/us/app/gridlock-number-puzzle/id912871295"><a class="qr-fallback" href="https://apps.apple.com/us/app/gridlock-number-puzzle/id912871295" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Astrovert -->
+          <article class="card frame frame-hover frame-inside app-card app-card-astrovert">
+            <a class="app-media app-media-art" href="/astrovert/" tabindex="-1" aria-hidden="true">
+              <img class="app-media-el" src="/img/preview-astrovert.jpg" alt="" width="640" height="640"
+                loading="lazy" decoding="async">
+            </a>
+            <div class="app-body">
+              <div class="app-head">
+                <img src="/img/game3-logo.png" alt="App-Symbol von Astrovert" class="app-logo" width="46" height="46">
+                <h3>Astrovert</h3>
+              </div>
+              <p>Entkomme der Schwerkraft und steuere einen kosmischen Baseball durch Asteroidengürtel und stürmische Atmosphären. Eine sinnbildliche Reise über die eigene Komfortzone hinaus. <a href="/astrovert/" class="read-more">Mehr erfahren <span class="destination-language">(Nur auf Englisch)</span></a></p>
+              <div class="app-actions">
+                <a class="app-store-link" href="https://apps.apple.com/gb/app/astrovert/id6502262535" rel="noopener"
+                  aria-label="Astrovert im App Store laden">
+                  <img src="/img/app-store.png" alt="{{ home_i18n.app_store_badge | escape }}" class="app-store-badge">
+                </a>
+                <div class="app-qr">
+                  <div class="qr-wrap" title="{{ home_i18n.scan | escape }}" aria-label="{{ home_i18n.qr_code | escape }}" data-qr="https://apps.apple.com/gb/app/astrovert/id6502262535"><a class="qr-fallback" href="https://apps.apple.com/gb/app/astrovert/id6502262535" rel="noopener">{{ home_i18n.qr_fallback | escape }}</a></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>

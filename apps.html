@@ -1,45 +1,15 @@
 ---
-layout: null
+layout: localized-studio
+lang: en
+localization_id: apps
+current: apps
+title: "Apps & Experiences | Mathricks"
+description: "Browse the full Mathricks app catalog. Strategy puzzles, focused play, and experimentation tools built around clean rules and measurable progress."
+styles:
+  - /css/catalog-pages.css
 ---
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Browse the full Mathricks app catalog. Strategy puzzles, focused play, and experimentation tools built around clean rules and measurable progress." />
-  <link rel="canonical" href="https://mathricks.com/apps.html" />
-
-  <!-- Open Graph -->
-  <meta property="og:title" content="Apps & Experiences | Mathricks" />
-  <meta property="og:description" content="Strategy puzzles, focused play, and experimentation tools built around clean rules and measurable progress." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://mathricks.com/apps.html" />
-  <meta property="og:site_name" content="Mathricks" />
-
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:site" content="@mathricks" />
-  <meta name="twitter:title" content="Apps & Experiences | Mathricks" />
-  <meta name="twitter:description" content="Strategy puzzles, focused play, and experimentation tools built around clean rules and measurable progress." />
-
-  <title>Apps &amp; Experiences | Mathricks</title>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/frame.css">
-  <link rel="stylesheet" href="/css/catalog-pages.css">
-  <!-- Mathricks Analytics (GA4 + click tracking) -->
-  <script src="/js/analytics.js"></script>
-  <script src="/js/consent.js"></script>
-  <script src="/js/theme-init.js"></script>
-  <script src="/js/theme.js" defer></script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-</head>
-
-<body>
-  {% include site-header.html current="apps" %}
-
-  <main>
-    <section class="hero">
+<section class="hero">
       <div class="container hero-inner reveal">
         <div class="eyebrow">Mathricks</div>
         <h1>Apps &amp; Experiences</h1>
@@ -91,12 +61,12 @@ layout: null
           <section class="catalog-group" aria-labelledby="property-documentation-heading">
             <h3 class="catalog-category" id="property-documentation-heading">Property Documentation</h3>
             <div class="grid app-pairs">
-              <a class="card frame frame-hover frame-inside game-card game-card-zweitwohnung" href="/zweitwohnung/">
+              <a class="card frame frame-hover frame-inside game-card game-card-zweitwohnung" href="/zweitwohnung/en/">
                 <img src="/img/zweitwohnung-icon.png" alt="Zweitwohnung app icon">
                 <h3>Zweitwohnung</h3>
                 <p>Private iPhone and iPad records for a German second household, with evidence checks, Anlage N figures, PDF reports, and CSV export.</p>
               </a>
-              <a class="card frame frame-hover frame-inside game-card game-card-ferienwohnung" href="/ferienwohnung/">
+              <a class="card frame frame-hover frame-inside game-card game-card-ferienwohnung" href="/ferienwohnung/en/">
                 <img src="/img/ferienwohnung-icon.png" alt="Ferienwohnung app icon">
                 <h3>Ferienwohnung</h3>
                 <p>The usage record of a holiday home in Germany, kept on your iPhone or iPad for your tax adviser.</p>
@@ -113,23 +83,3 @@ layout: null
         </div>
       </div>
     </section>
-  </main>
-
-  <footer>
-    <div class="container footer-grid">
-      <a class="logo" href="/" aria-label="Mathricks home"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word">MATHRICKS</span></a>
-      <div class="links">
-        <a class="link" href="/support/">Support</a>
-        <a class="link" href="/">Home</a>
-      </div>
-    </div>
-    <div class="container legal">
-      © 2010-2026, Mathricks&trade;. All rights reserved.<br>
-      Contact: info [at] mathricks [dot] com
-    </div>
-  </footer>
-
-  <script src="/js/site.js"></script>
-</body>
-
-</html>

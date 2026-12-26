@@ -1,0 +1,40 @@
+{
+  "runtime": {
+    "game_over": "GAME OVER",
+    "restart": "Press Space or Tap to restart",
+    "high_score": "HI",
+    "qr_fallback": "Open on the App Store",
+    "qr_image": "QR code linking to the App Store",
+    "slides": "Hero slides",
+    "slide_bpq": "Show Bitcoin Puzzle Quest slide",
+    "slide_summit": "Show Summit Numbers slide",
+    "slide_rocket": "Show Rocket game slide",
+    "game_title": "Rocket grid mini game",
+    "game_canvas": "Minimal rocket grid game",
+    "game_controls": "Use ↑ and ↓ keys or drag to adjust course",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "scan": "Scan to download",
+    "qr_code": "QR code linking to the App Store",
+    "app_store_badge": "Download on the App Store",
+    "game_unavailable": "The rocket game needs JavaScript. You can still browse all games and apps below."
+  },
+  "structured_data": {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Mathricks",
+    "url": "https://mathricks.com",
+    "logo": "https://mathricks.com/favicon.ico",
+    "description": "Independent studio creating math-inspired puzzle games and apps.",
+    "foundingDate": "2010",
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "customer support",
+      "url": "https://mathricks.com/support/"
+    },
+    "sameAs": [
+      "https://x.com/mathricks",
+      "https://github.com/mathricks"
+    ]
+  }
+}

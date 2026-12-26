@@ -79,13 +79,29 @@ def pilot_source(path):
         require(value, f"Missing pilot metadata {key}: {path}")
         fields[key] = json.loads(value[1]) if key in ["title", "description"] else value[1]
         require(isinstance(fields[key], str) and fields[key].strip(), f"Invalid pilot metadata {key}: {path}")
+    data_key = re.search(r"^page_data: (.+)$", match[1], re.MULTILINE)
+    if data_key:
+        require(ID.fullmatch(data_key[1]), f"Unsafe page data key: {path}")
+        fields["page_data"] = data_key[1]
     return fields, match[2]
+
+
+def page_data(root, fields, language):
+    key = fields.get("page_data")
+    require(isinstance(key, str) and ID.fullmatch(key), "Unsafe page data key")
+    data = read_json(root / "_data/pages" / key / f"{language}.json")
+    require(isinstance(data, dict) and set(data) == {"runtime", "structured_data"}, "Invalid page data")
+    flatten_strings(data["runtime"])
+    require(isinstance(data["structured_data"], dict) and data["structured_data"], "Invalid structured data")
+    return data
 
 
 def source_hash(root, group):
     fields, body = pilot_source(page_file(root, group["locales"][group["default"]]))
     content = {"title": fields["title"], "description": fields["description"],
                "body": re.sub(r"\s+", " ", body).strip()}
+    if fields.get("page_data"):
+        content["page_data"] = page_data(root, fields, group["default"])
     return hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -163,6 +179,22 @@ def validate_data(root):
                 fields, _ = pilot_source(page_file(root, path))
                 require(fields["lang"] == language and fields["localization_id"] == identity,
                         f"Incorrect pilot identity: {path}")
+            keys = []
+            for language, path in locales.items():
+                fields, _ = pilot_source(page_file(root, path))
+                keys.append(fields.get("page_data"))
+                if fields.get("page_data"):
+                    require(fields["page_data"] == identity, f"Incorrect page data identity: {path}")
+                    data = page_data(root, fields, language)
+                    required = {"game_unavailable", "game_over", "restart", "high_score", "qr_fallback", "qr_image", "slides",
+                                "slide_bpq", "slide_summit", "slide_rocket", "game_title", "game_canvas",
+                                "game_controls", "move_up", "move_down", "scan", "qr_code", "app_store_badge"}
+                    require(identity != "home" or required <= flatten_strings(data["runtime"]), "Missing home runtime strings")
+            require(len(set(keys)) == 1, f"Page data key mismatch: {identity}")
+            if keys[0]:
+                payloads = [page_data(root, {"page_data": keys[0]}, lang) for lang in locales]
+                require(flatten_strings(payloads[0]["runtime"]) == flatten_strings(payloads[1]["runtime"]),
+                        f"Page runtime dictionary key mismatch: {identity}")
             reviews = page.get("reviewed_source", {})
             require(set(reviews) == set(locales) - {page["default"]}, f"Missing translation source review: {identity}")
             for review in reviews.values():
@@ -216,6 +248,8 @@ class Page(HTMLParser):
         self.references = []
         self.links = []
         self.scripts = 0
+        self.page_json, self.page_payloads, self.structured_json = "", 0, []
+        self._page_json = self._structured = False
         self._title = self._ui = False
         self.ui_payloads = 0
         self.canonicals, self.alternates, self.switches, self.refreshes = [], [], [], []
@@ -230,8 +264,10 @@ class Page(HTMLParser):
         attrs = dict(attributes)
         if tag == "script":
             self.scripts += 1
-        if tag in ["script", "img"] and attrs.get("src"):
-            self.references.append(attrs["src"])
+        if tag in ["script", "img", "video", "source"]:
+            for key in ["src", "poster", "data-src"]:
+                if attrs.get(key):
+                    self.references.append(attrs[key])
         if tag == "link" and "stylesheet" in attrs.get("rel", "").split():
             self.references.append(attrs.get("href", ""))
         if tag == "html":
@@ -246,6 +282,12 @@ class Page(HTMLParser):
         if tag == "script" and attrs.get("id") == "mathricks-ui-strings":
             self._ui = True
             self.ui_payloads += 1
+        if tag == "script" and attrs.get("id") == "mathricks-page-strings":
+            self._page_json = True
+            self.page_payloads += 1
+        if tag == "script" and attrs.get("type") == "application/ld+json":
+            self._structured = True
+            self.structured_json.append("")
         if tag == "link":
             rel = attrs.get("rel", "").split()
             if "canonical" in rel:
@@ -273,6 +315,10 @@ class Page(HTMLParser):
             self.title += data
         if self._ui:
             self.ui_json += data
+        if self._page_json:
+            self.page_json += data
+        if self._structured:
+            self.structured_json[-1] += data
         if self._link is not None:
             self._link["text"] += data
 
@@ -280,7 +326,7 @@ class Page(HTMLParser):
         if tag == "title":
             self._title = False
         if tag == "script":
-            self._ui = False
+            self._ui = self._page_json = self._structured = False
         if tag == "a":
             self._link = None
         if tag == "nav":
@@ -425,6 +471,12 @@ def validate_shared_headers(source, site, dictionaries, navigation, registry):
             }.items()), f"Incorrect localized metadata: {path}")
             require(page.ui_payloads == 1 and json.loads(page.ui_json) == dictionaries[language],
                     f"Incorrect localized runtime strings: {path}")
+            if fields.get("page_data"):
+                data = page_data(source, fields, language)
+                require(page.page_payloads == 1 and json.loads(page.page_json) == data["runtime"],
+                        f"Incorrect page runtime strings: {path}")
+                require(len(page.structured_json) == 1 and json.loads(page.structured_json[0]) == data["structured_data"],
+                        f"Incorrect page structured data: {path}")
             validate_header(page, fields["current"], dictionaries, navigation, registry, path)
 
 

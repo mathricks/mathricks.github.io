@@ -61,12 +61,18 @@ test('check mode rejects missing and stale output and accepts regenerated output
   assert.notEqual(check().status, 0, 'stale output must fail');
 });
 
-for (const mode of ['direct', 'static', 'selector']) {
-  test(`${mode} staging does not change the deployed Worker page groups`, () => {
+test('direct defaults preserve the deployed Worker manifest', () => {
+  const data = structuredClone(registry);
+  data.pages.find((page) => page.id === 'studio').switch_mode = 'direct';
+  assert.equal(generateManifest(data), generateManifest(registry));
+});
+
+for (const mode of ['static', 'selector']) {
+  test(`${mode} discovery staging keeps canonical discovery URLs outside the Worker map`, () => {
     const data = structuredClone(registry);
-    const page = data.pages.find((page) => page.id === 'studio');
+    const page = data.pages.find((page) => page.id === 'home');
     page.switch_mode = mode;
-    if (mode === 'selector') page.selection_paths = { en: '/language/studio/en/', de: '/language/studio/de/' };
+    if (mode === 'selector') page.selection_paths = { en: '/language/home/en/', de: '/language/home/de/' };
     assert.equal(generateManifest(data), generateManifest(registry));
   });
 }

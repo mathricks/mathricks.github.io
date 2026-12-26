@@ -1,6 +1,6 @@
 # Phase 4: German discovery pages
 
-Status: approved implementation plan; PR 1 foundation prepared for review. Phase 3 is complete through PR #14: eight
+Status: PR 1 merged; PR 2 discovery pages prepared for review. Phase 3 is complete through PR #14: eight
 German/English page pairs are published, preference persistence is deployed, and
 Localization validation is required on main. The scope and sequence below define the next implementation phase.
 
@@ -153,8 +153,8 @@ routing, and a passing required gate plus documented browser/live verification.
 
 Public PR descriptions stay short: behavior, concise validation and any material
 limitation. Keep deployment/version identifiers and rollback records in private
-release notes. The next implementation task is PR 1's registry/validator and shell
-foundation; do not begin by duplicating the homepage or widening Worker routes.
+release notes. PR 2 builds on the merged foundation. Selector dispatch and preference
+persistence for discovery pages remain in the subsequent implementation slices.
 
 
 ## PR 1 foundation contract
@@ -192,3 +192,48 @@ and English source-hash coverage are part of PR 2, before these hooks carry
 translated content. Existing common UI dictionaries stay unchanged. Header logos
 and footer Home links resolve the registered `home` locale once that pair is
 published; until then they retain `/` and the existing English-only footer label.
+
+
+## PR 2 implementation
+
+Home, Apps and Games now use the localized shell with complete German sources,
+reciprocal metadata, sitemap alternates and reviewed English source hashes. The
+three new groups use static switches. Canonical discovery paths stay outside the
+Worker's generated direct-switch map, which remains byte-identical to the existing
+eight groups. No routes or selector endpoints are added by this PR.
+
+Home copy in `_data/pages/home/<locale>.json` supplies localized runtime labels
+and Organization structured data. The English payload participates in the source
+hash alongside body text and metadata; CI validates the rendered payloads separately
+from common UI strings. The shared theme and reveal scripts own those controls.
+Home retains its slider, keyboard/pointer rocket controls, previews and App Store
+links. Interactive features initialize before the optional QR CDN; QR generation has a static localized continuation link when its
+CDN or scripts are unavailable. Reduced motion stops automatic slide rotation. Home script/style URLs are versioned
+to avoid mixing the new pages with previously cached home assets.
+Existing English artwork and gameplay media are reused; untranslated product
+pages and stories are explicitly marked on German pages. Translation does not
+imply that a linked product or its embedded game UI is available in German.
+
+
+PR 2 verification: 113 tests pass (52 validator, 26 generator, three home-runtime, 32 Worker), plus
+source/generated-file/script checks and the real Jekyll/built-output gate. The
+209-file preview comparison adds only the three German discovery pages and changes
+the three English discovery pages, two German pilot navigation/footer outputs,
+home script/style and sitemap. The theme's SECURITY.html revision cache key is
+normalized; product pages and all other assets are unchanged.
+
+Chrome testing covers all six new/migrated pages at 320/390/768/1440px, all eleven
+pairs in both switch directions at 320/1440px (44 transitions), keyboard selection
+and Back, and all 87 non-redirect HTML pages at 320/1440px (174 overflow checks).
+A cramped mobile hero title was fixed by stacking the icon above the heading.
+Shared light/dark/monochrome controls, three carousel slides, mobile/desktop rocket
+controls and restart, localized game-over/HUD copy, muted previews and five QR
+codes were checked. With the optional CDN blocked and Worker absent, the five
+localized App Store continuation links work. Native Chrome no-script testing
+confirmed visible Home/Apps/Games content and both switch directions at 320px;
+reduced-motion emulation stops auto-rotation and preview loading. Debugging and
+viewport overrides were restored. Tests use resized Chrome, not physical devices.
+
+Static discovery switches leave saved app preferences intact. German property-app
+catalog links explicitly select German; English links name the English URL.
+No merge, site deployment, Worker deployment or routing change was performed.

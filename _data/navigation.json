@@ -2,12 +2,14 @@
   {
     "id": "games",
     "path": "/games.html",
-    "source_lang": "en"
+    "source_lang": "en",
+    "page_id": "games"
   },
   {
     "id": "apps",
     "path": "/apps.html",
-    "source_lang": "en"
+    "source_lang": "en",
+    "page_id": "apps"
   },
   {
     "id": "notes",

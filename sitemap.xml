@@ -3,14 +3,23 @@
   <url>
     <loc>https://mathricks.com/</loc>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/de/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/" />
   </url>
   <url>
     <loc>https://mathricks.com/apps.html</loc>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/apps.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/de/apps/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/apps.html" />
   </url>
   <url>
     <loc>https://mathricks.com/games.html</loc>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/games.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/de/games/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/games.html" />
   </url>
   <url>
     <loc>https://mathricks.com/blog/</loc>
@@ -390,5 +399,26 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/support/" />
     <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/de/support/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/support/" />
+  </url>
+  <url>
+    <loc>https://mathricks.com/de/</loc>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/de/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/" />
+  </url>
+  <url>
+    <loc>https://mathricks.com/de/apps/</loc>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/apps.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/de/apps/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/apps.html" />
+  </url>
+  <url>
+    <loc>https://mathricks.com/de/games/</loc>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://mathricks.com/games.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://mathricks.com/de/games/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://mathricks.com/games.html" />
   </url>
 </urlset>
