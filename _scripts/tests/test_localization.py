@@ -291,6 +291,14 @@ class LocalizationTests(unittest.TestCase):
                 action = f"/language/studio/{lang}/" if mode == "selector" else target
                 output.write_text(output.read_text().replace(f'href="{target}?lang={lang}"', f'href="{action}"'))
 
+    def test_templates_avoid_nested_liquid_lookups(self):
+        # GitHub Pages' Liquid silently renders `map[item[0]]` as empty.
+        templates = [*(ROOT / "_includes").glob("**/*.html"), *(ROOT / "_layouts").glob("**/*.html")]
+        self.assertTrue(templates)
+        for template in templates:
+            with self.subTest(template=template.name):
+                self.assertNotRegex(template.read_text(), r"\{[{%][^}]*\w\[[^\]\"']*\[")
+
     def test_static_switches_are_query_free(self):
         self.stage_switches("static", fallbacks=False)
         self.assertEqual(localization.validate(self.root, self.site), 11)
