@@ -362,7 +362,7 @@ test('route configuration preserves app patterns and keeps new routes narrow', (
   ]);
 });
 
-test('static discovery pages stay outside language negotiation and preference persistence', () => {
+test('plain discovery URLs stay outside language negotiation and preference persistence', () => {
   for (const path of ['/', '/de/', '/apps.html', '/de/apps/', '/games.html', '/de/games/']) {
     for (const choice of ['en', 'de']) {
       for (const query of ['', '?lang=' + choice]) {
