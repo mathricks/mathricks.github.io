@@ -1,6 +1,6 @@
 # Phase 4: German discovery pages
 
-Status: PRs 1–3 merged and the preference endpoint deployed and verified; PR 4 activation prepared for review. Phase 3 is complete through PR #14: eight
+Status: complete. PRs 1–4 are merged, deployed and verified. Phase 3 is complete through PR #14: eight
 German/English page pairs are published, preference persistence is deployed, and
 Localization validation is required on main. The scope and sequence below define the next implementation phase.
 
