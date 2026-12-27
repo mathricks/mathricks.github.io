@@ -7,15 +7,17 @@
 // no secrets, calls no other service and stores nothing.
 //
 // Rules, in order:
-// 1. Anything but a GET or HEAD page navigation passes straight through.
-// 2. `?lang=xx` (from the language switcher) stores the choice in a cookie and
-//    redirects to that language's version of the page, without the parameter.
-// 3. Manual Studio/Support groups never redirect without an explicit choice.
-// 4. Only an automatic page's neutral entry URL (its x-default) redirects. Every other
+// 1. An explicit choice is `?lang=xx` on a registered page, or a registered
+//    /language/<page>/<language>/ path. It stores the choice in a cookie and
+//    redirects to that language's version of the page.
+// 2. Browser preloads of a choice are refused, so only a real visit saves one.
+// 3. Anything but a GET or HEAD page navigation passes straight through.
+// 4. Manual groups never redirect without an explicit choice.
+// 5. Only an automatic page's neutral entry URL (its x-default) redirects. Every other
 //    URL, such as /zweitwohnung/en/, is always served as it is.
-// 5. On an automatic entry URL the language is: the `lang` cookie, else the best match
+// 6. On an automatic entry URL the language is: the `lang` cookie, else the best match
 //    from Accept-Language, else the page's default.
-import { PAGE_GROUPS } from './manifest.js';
+import { PAGE_GROUPS, SELECTION_PATHS } from './manifest.js';
 
 export const COOKIE_NAME = 'lang';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
@@ -33,6 +35,8 @@ const GROUP_BY_PATH = new Map();
 for (const group of PAGE_GROUPS) {
   for (const path of Object.values(group.alt)) GROUP_BY_PATH.set(path, group);
 }
+
+const SELECTION_BY_PATH = new Map(Object.entries(SELECTION_PATHS));
 
 export function parseAcceptLanguage(header) {
   if (!header || header.length > MAX_ACCEPT_LANGUAGE_LENGTH) return [];
@@ -79,8 +83,22 @@ export function readLanguageCookie(header) {
   return null;
 }
 
+// Covers prefetch and prerender (`prefetch;prerender`).
+function isPreload(request) {
+  return /^\s*prefetch\b/i.test(request.headers.get('Sec-Purpose') || '');
+}
+
+// An error status makes the browser discard the preload and send the real
+// navigation when the visitor clicks. Serving or redirecting it here could let
+// the click reuse that response without ever saving the choice.
+function refusePreload() {
+  return new Response(null, {
+    status: 503,
+    headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
+}
+
 function isPageNavigation(request) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   const mode = request.headers.get('Sec-Fetch-Mode');
   if (mode) return mode === 'navigate';
   return (request.headers.get('Accept') || '').includes('text/html');
@@ -107,21 +125,26 @@ function redirect(url, targetPath, setCookie) {
   return new Response(null, { status: 302, headers });
 }
 
-// Returns a redirect Response, or null to let the request through unchanged.
+// The language a request explicitly asks for and where that leads, or null.
+function explicitChoice(url, group) {
+  const selection = SELECTION_BY_PATH.get(url.pathname);
+  if (selection) return selection;
+  if (!group && !LEGACY_APP_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return null;
+  const language = (url.searchParams.get('lang') || '').toLowerCase();
+  if (!SUPPORTED.has(language)) return null;
+  return { language, target: (group && group.alt[language]) || url.pathname };
+}
+
+// Returns a Response to send, or null to let the request through unchanged.
 export function decide(request) {
-  if (!isPageNavigation(request)) return null;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
 
   const url = new URL(request.url);
   const group = GROUP_BY_PATH.get(url.pathname);
-  if (!group && !LEGACY_APP_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return null;
-
-  if (url.searchParams.has('lang')) {
-    const choice = (url.searchParams.get('lang') || '').toLowerCase();
-    if (SUPPORTED.has(choice)) {
-      const target = (group && group.alt[choice]) || url.pathname;
-      return redirect(url, target, languageCookie(choice));
-    }
-  }
+  const choice = explicitChoice(url, group);
+  if (choice && isPreload(request)) return refusePreload();
+  if (!isPageNavigation(request)) return null;
+  if (choice) return redirect(url, choice.target, languageCookie(choice.language));
 
   if (!group || group.redirect !== 'automatic' || group.alt[group.default] !== url.pathname) return null;
 

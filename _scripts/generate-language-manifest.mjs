@@ -41,8 +41,9 @@ export function generateManifest(registry) {
     return (!page.switch_mode || page.switch_mode === 'direct')
       ? { default: page.default, redirect: page.redirect, alt: locales } : null;
   });
-  // Frontend staging only. Keep the deployed Worker manifest unchanged; selector
-  // dispatch will be introduced with its scoped route in the service PR.
+  // Each selection path maps to one registered page and language. Declared paths
+  // are generated in static mode too, so the Worker can ship before the switches.
+  const selectionPaths = {};
   const occupied = new Set(paths);
   for (const page of registry.pages) {
     for (const alias of Object.keys(page.aliases ?? {})) {
@@ -70,13 +71,16 @@ export function generateManifest(registry) {
         throw new Error(`Invalid or duplicate selection path: ${path}`);
       }
       occupied.add(path);
+      selectionPaths[path] = { language, target: page.locales[language] };
     }
   }
   return '// Generated from _data/localized-pages.json. Do not edit by hand.\n' +
     '// Run: node _scripts/generate-language-manifest.mjs\n' +
     '// Aliases stay with GitHub Pages; only canonical paths enter the Worker.\n' +
     '// Manual groups save explicit choices but never negotiate a language.\n' +
-    `export const PAGE_GROUPS = ${JSON.stringify(groups.filter(Boolean), null, 2)};\n`;
+    `export const PAGE_GROUPS = ${JSON.stringify(groups.filter(Boolean), null, 2)};\n\n` +
+    '// Exact selection path -> saved language and canonical destination.\n' +
+    `export const SELECTION_PATHS = ${JSON.stringify(selectionPaths, null, 2)};\n`;
 }
 
 async function main() {

@@ -1,6 +1,6 @@
 # Phase 4: German discovery pages
 
-Status: PR 1 merged; PR 2 discovery pages prepared for review. Phase 3 is complete through PR #14: eight
+Status: PRs 1 and 2 merged and published; PR 3 preference endpoint prepared for review. Phase 3 is complete through PR #14: eight
 German/English page pairs are published, preference persistence is deployed, and
 Localization validation is required on main. The scope and sequence below define the next implementation phase.
 
@@ -237,3 +237,17 @@ viewport overrides were restored. Tests use resized Chrome, not physical devices
 Static discovery switches leave saved app preferences intact. German property-app
 catalog links explicitly select German; English links name the English URL.
 No merge, site deployment, Worker deployment or routing change was performed.
+
+
+## PR 3 implementation
+
+The registry declares selection paths for Home, Apps and Games, and the generator
+emits them as an exact path map for the Worker. Six static fallback pages use the
+existing layout. The only new route is `mathricks.com/language/*`. Switches remain
+static, and activating them in PR 4 leaves the generated Worker map unchanged.
+
+Preloads of an explicit choice are refused with an uncacheable 503, for both the
+new paths and the existing `?lang=` links. Passing them through could let a click
+reuse the preloaded page without saving the choice.
+
+Release order: publish the fallbacks, deploy and verify the Worker, then PR 4.

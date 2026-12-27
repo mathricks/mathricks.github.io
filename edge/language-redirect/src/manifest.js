@@ -68,3 +68,31 @@ export const PAGE_GROUPS = [
     }
   }
 ];
+
+// Exact selection path -> saved language and canonical destination.
+export const SELECTION_PATHS = {
+  "/language/home/en/": {
+    "language": "en",
+    "target": "/"
+  },
+  "/language/home/de/": {
+    "language": "de",
+    "target": "/de/"
+  },
+  "/language/apps/en/": {
+    "language": "en",
+    "target": "/apps.html"
+  },
+  "/language/apps/de/": {
+    "language": "de",
+    "target": "/de/apps/"
+  },
+  "/language/games/en/": {
+    "language": "en",
+    "target": "/games.html"
+  },
+  "/language/games/de/": {
+    "language": "de",
+    "target": "/de/games/"
+  }
+};

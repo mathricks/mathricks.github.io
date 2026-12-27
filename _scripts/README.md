@@ -31,8 +31,9 @@ node _scripts/generate-language-manifest.mjs
 python3 _scripts/update-localized-sitemap.py
 ```
 
-The generated manifest contains all eight canonical page groups and an explicit
-`automatic` or `manual` policy. App entry URLs still negotiate from the shared
+The generated manifest contains the eight direct-switch page groups with an explicit
+`automatic` or `manual` policy, plus the exact selection paths declared by the
+Home, Apps and Games groups. App entry URLs still negotiate from the shared
 cookie or browser language. Studio/Support only save explicit `?lang=` choices;
 their plain English/German URLs never negotiate. All switch links include the
 chosen language, while canonicals and alternates remain query-free. Legacy
