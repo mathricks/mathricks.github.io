@@ -1,6 +1,6 @@
 # Phase 4: German discovery pages
 
-Status: PRs 1 and 2 merged and published; PR 3 preference endpoint prepared for review. Phase 3 is complete through PR #14: eight
+Status: PRs 1–3 merged and the preference endpoint deployed and verified; PR 4 activation prepared for review. Phase 3 is complete through PR #14: eight
 German/English page pairs are published, preference persistence is deployed, and
 Localization validation is required on main. The scope and sequence below define the next implementation phase.
 
@@ -251,3 +251,12 @@ new paths and the existing `?lang=` links. Passing them through could let a clic
 reuse the preloaded page without saving the choice.
 
 Release order: publish the fallbacks, deploy and verify the Worker, then PR 4.
+
+## PR 4 implementation
+
+Home, Apps and Games now use selector switches, so a language chosen there also
+applies to the property-app pages. The generated Worker map and routes are
+unchanged; no Worker deployment is needed. Without cookies or the Worker, the
+fallback pages still open the chosen translation.
+
+To undo the activation alone, set the three groups back to `static`.

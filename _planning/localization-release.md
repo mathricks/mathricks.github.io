@@ -34,9 +34,9 @@ the PR title. Its base/head comparison supplements the required structural gate.
   overflow. Treat redirect aliases separately and verify their destinations.
 - Check the four pilot pages additionally at 390px and 768px. Confirm both
   switches are visible, active-language markers match, and keyboard activation works.
-- Exercise EN→DE→EN on all eight page pairs. Check canonicals, reciprocal
+- Exercise EN→DE→EN on all eleven page pairs. Check canonicals, reciprocal
   alternates, x-defaults, sitemap entries and local asset references.
-- Save each language on Studio/Support, then visit all six German app entries.
+- Save each language on Studio, Support, Home, Apps and Games, then visit all six German app entries.
   They must honor the saved choice. Explicit English app URLs stay English.
 - Direct English/German studio URLs stay in their named language despite a
   conflicting preference or browser language. German pilot navigation stays German.
@@ -72,7 +72,8 @@ For an edge regression, restore the privately recorded, verified Worker version
 through the authenticated dashboard or normal Wrangler rollback flow. Verify the
 app routing matrix immediately afterward. Version rollback does not substitute
 for route review: remove only the four studio section routes if disabling pilot
-persistence, preserving the original app routes and unrelated Workers. Static
+persistence, or only the `/language/*` route for Home, Apps and Games, preserving
+the original app routes and unrelated Workers. Static
 pilot switches continue to load their named translation without persistence.
 
 For a site/template regression, revert the affected site commit through a PR,

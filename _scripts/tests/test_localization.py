@@ -68,7 +68,11 @@ class LocalizationTests(unittest.TestCase):
                     if item["id"] == fields["current"]:
                         attrs += ' aria-current="page"'
                     links += f'<a href="{dest or item["path"]}"{attrs}>{label}</a>'
-                switches = ''.join(f'<a class="language-option" href="{target}{"?lang=" + lang if group.get("switch_mode", "direct") == "direct" else ""}" lang="{lang}" hreflang="{lang}"' + (' aria-current="page"' if lang == language else '') + f'>{lang.upper()}</a>' for lang, target in group["locales"].items())
+                mode = group.get("switch_mode", "direct")
+                actions = {lang: group["selection_paths"][lang] if mode == "selector"
+                           else target + ("?lang=" + lang if mode == "direct" else "")
+                           for lang, target in group["locales"].items()}
+                switches = ''.join(f'<a class="language-option" href="{actions[lang]}" lang="{lang}" hreflang="{lang}"' + (' aria-current="page"' if lang == language else '') + f'>{lang.upper()}</a>' for lang in group["locales"])
                 page = f'<html lang="{language}" data-localization-id="{group["id"]}"><head><title>{escape(fields["title"])}</title><link rel="canonical" href="{url}">{alternates}{metadata}<script id="mathricks-ui-strings" type="application/json">{json.dumps(dictionaries[language])}</script></head><body><nav class="nav-actions" aria-label="Primary">{links}{switches}<button id="themeToggle"></button></nav></body></html>'
                 if fields.get("page_data"):
                     data = localization.page_data(self.root, fields, language)
@@ -299,10 +303,11 @@ class LocalizationTests(unittest.TestCase):
         self.stage_switches("static")
         self.assertEqual(localization.validate(self.root, self.site), 11)
 
-    def test_discovery_fallbacks_are_published_while_switches_stay_static(self):
+    def test_discovery_switches_are_active_with_published_fallbacks(self):
         registry = json.loads((self.root / "_data/localized-pages.json").read_text())
         for identity in ["home", "apps", "games"]:
             group = next(g for g in registry["pages"] if g["id"] == identity)
+            self.assertEqual(group["switch_mode"], "selector")
             self.assertEqual(group["selection_paths"],
                              {lang: f"/language/{identity}/{lang}/" for lang in ["en", "de"]})
             for selection in group["selection_paths"].values():
@@ -422,10 +427,15 @@ class LocalizationTests(unittest.TestCase):
         page.write_text(page.read_text() + '<video poster="/missing-poster.jpg" data-src="/missing-preview.mp4"></video>')
         self.assert_invalid('Missing localized asset')
 
-    def test_static_discovery_links_do_not_save_preferences(self):
+    def test_discovery_switches_must_use_their_selection_path(self):
         page = self.site / 'de/apps/index.html'
-        page.write_text(page.read_text().replace('href="/apps.html" lang="en"', 'href="/apps.html?lang=en" lang="en"'))
-        self.assert_invalid('language switch target')
+        original = page.read_text()
+        for wrong in ['/apps.html', '/apps.html?lang=en', '/language/games/en/', '/language/apps/de/']:
+            with self.subTest(wrong=wrong):
+                changed = original.replace('href="/language/apps/en/" lang="en"', f'href="{wrong}" lang="en"')
+                self.assertNotEqual(changed, original)
+                page.write_text(changed)
+                self.assert_invalid('language switch target')
 
 
 if __name__ == "__main__":

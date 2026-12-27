@@ -20,8 +20,8 @@ python3 _scripts/validate-localization.py --site _site
 `_data/localized-pages.json` is the canonical registry. Each record has a stable
 `id`, `default` language, `redirect` policy, `locales` map of published canonical
 paths, and an `aliases` map from legacy URLs to that record's canonical targets.
-Eight German/English pairs are registered: six automatic app pairs and two manual
-Studio/Support pilot pairs. Navigation items with a `page_id` resolve their target
+Eleven German/English pairs are registered: six automatic app pairs and five manual
+pairs (Studio, Support, Home, Apps and Games). Navigation items with a `page_id` resolve their target
 from this registry. Other destinations remain explicitly English-only.
 
 After editing the registry, regenerate and commit the Worker artifact:
@@ -35,8 +35,8 @@ The generated manifest contains the eight direct-switch page groups with an expl
 `automatic` or `manual` policy, plus the exact selection paths declared by the
 Home, Apps and Games groups. App entry URLs still negotiate from the shared
 cookie or browser language. Studio/Support only save explicit `?lang=` choices;
-their plain English/German URLs never negotiate. All switch links include the
-chosen language, while canonicals and alternates remain query-free. Legacy
+their plain English/German URLs never negotiate. Home, Apps and Games switches link
+to their selection paths; the other switches add `?lang=`. Canonicals and alternates remain query-free. Legacy
 aliases retain their static redirects. Unknown redirect policies are rejected.
 See the Worker's README for the staged deployment and rollback order.
 

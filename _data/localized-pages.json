@@ -104,7 +104,7 @@
       "id": "home",
       "default": "en",
       "redirect": "manual",
-      "switch_mode": "static",
+      "switch_mode": "selector",
       "selection_paths": {
         "en": "/language/home/en/",
         "de": "/language/home/de/"
@@ -125,7 +125,7 @@
       "id": "apps",
       "default": "en",
       "redirect": "manual",
-      "switch_mode": "static",
+      "switch_mode": "selector",
       "selection_paths": {
         "en": "/language/apps/en/",
         "de": "/language/apps/de/"
@@ -146,7 +146,7 @@
       "id": "games",
       "default": "en",
       "redirect": "manual",
-      "switch_mode": "static",
+      "switch_mode": "selector",
       "selection_paths": {
         "en": "/language/games/en/",
         "de": "/language/games/de/"
