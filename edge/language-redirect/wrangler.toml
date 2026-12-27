@@ -17,4 +17,5 @@ routes = [
   { pattern = "mathricks.com/support/*", zone_name = "mathricks.com" },
   { pattern = "mathricks.com/de/company/*", zone_name = "mathricks.com" },
   { pattern = "mathricks.com/de/support/*", zone_name = "mathricks.com" },
+  { pattern = "mathricks.com/language/*", zone_name = "mathricks.com" },
 ]

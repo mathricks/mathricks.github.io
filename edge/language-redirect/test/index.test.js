@@ -6,7 +6,7 @@ import worker, {
   pickFromAcceptLanguage,
   readLanguageCookie,
 } from '../src/index.js';
-import { PAGE_GROUPS } from '../src/manifest.js';
+import { PAGE_GROUPS, SELECTION_PATHS } from '../src/manifest.js';
 import { readFileSync } from 'node:fs';
 
 const ORIGIN = 'https://mathricks.com';
@@ -352,12 +352,13 @@ test('manual origin responses keep their original cache and Vary headers', async
   } finally { globalThis.fetch = realFetch; }
 });
 
-test('route configuration preserves app patterns and limits new routes to pilot sections', () => {
+test('route configuration preserves app patterns and keeps new routes narrow', () => {
   const config = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8');
   assert.deepEqual([...config.matchAll(/pattern = "([^"]+)"/g)].map((match) => match[1]), [
     'mathricks.com/zweitwohnung*', 'mathricks.com/ferienwohnung*',
     'mathricks.com/company/*', 'mathricks.com/support/*',
     'mathricks.com/de/company/*', 'mathricks.com/de/support/*',
+    'mathricks.com/language/*',
   ]);
 });
 
@@ -369,4 +370,103 @@ test('static discovery pages stay outside language negotiation and preference pe
       }
     }
   }
+});
+
+// --- Selection paths ------------------------------------------------------------
+
+const SELECTIONS = Object.entries(SELECTION_PATHS);
+const HARDENED = '; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax';
+
+test('every selection path saves its own language and lands on its page', () => {
+  assert.equal(SELECTIONS.length, 6);
+  for (const [path, { language, target }] of SELECTIONS) {
+    const opposite = language === 'en' ? 'de' : 'en';
+    for (const method of ['GET', 'HEAD']) {
+      const response = decide(page(path, { Cookie: 'lang=' + opposite, 'Accept-Language': opposite }, method));
+      expectRedirect(response, target);
+      assert.equal(response.headers.get('Set-Cookie'), `lang=${language}${HARDENED}`);
+      assert.equal(response.body, null);
+    }
+  }
+});
+
+test('queries cannot change where a selection path leads or what it saves', () => {
+  for (const [path, { language, target }] of SELECTIONS) {
+    const opposite = language === 'en' ? 'de' : 'en';
+    const response = decide(page(`${path}?lang=${opposite}&utm_source=x&tag=a&tag=b`));
+    expectRedirect(response, target + '?utm_source=x&tag=a&tag=b');
+    assert.equal(response.headers.get('Set-Cookie'), `lang=${language}${HARDENED}`);
+    const hostile = decide(page(path + '?url=//evil.example&next=https://evil.example/'));
+    const location = new URL(hostile.headers.get('Location'));
+    assert.equal(location.origin, ORIGIN);
+    assert.equal(location.pathname, target);
+  }
+});
+
+test('unregistered selection paths pass through without saving anything', () => {
+  for (const path of ['/language/', '/language/home/', '/language/home/fr/', '/language/home/de',
+    '/language/home/de/index.html', '/language/home/de/extra/', '/language/HOME/de/', '/language/summit/de/',
+    '/language/studio/de/', '/language/home/%64e/', '/language//evil.example/', '/language/__proto__/',
+    '/language/constructor/en/', '/languages/home/de/']) {
+    for (const query of ['', '?lang=de']) assert.equal(decide(page(path + query)), null, path + query);
+  }
+});
+
+test('selection paths ignore unsupported methods and non-navigations', () => {
+  for (const [path] of SELECTIONS) {
+    for (const method of ['POST', 'PUT', 'DELETE', 'OPTIONS']) assert.equal(decide(page(path, {}, method)), null);
+    for (const mode of ['cors', 'no-cors', 'same-origin']) {
+      assert.equal(decide(page(path, { 'Sec-Fetch-Mode': mode })), null);
+    }
+  }
+});
+
+test('blocking the cookie still completes a selection, and direct discovery URLs never negotiate', () => {
+  for (const [path, { language, target }] of SELECTIONS) {
+    const opposite = language === 'en' ? 'de' : 'en';
+    expectRedirect(decide(page(path)), target);
+    assert.equal(decide(page(target, { Cookie: 'lang=' + opposite, 'Accept-Language': opposite })), null);
+  }
+});
+
+test('a saved discovery choice controls all six app entries', () => {
+  for (const [path, { language }] of SELECTIONS) {
+    const cookie = decide(page(path)).headers.get('Set-Cookie').split(';')[0];
+    for (const group of PAGE_GROUPS.filter((group) => group.redirect === 'automatic')) {
+      const response = decide(page(group.alt.de, { Cookie: cookie, 'Accept-Language': language === 'en' ? 'de' : 'en' }));
+      if (language === 'en') expectRedirect(response, group.alt.en);
+      else assert.equal(response, null);
+      assert.equal(decide(page(group.alt.en, { Cookie: cookie })), null);
+    }
+  }
+});
+
+// --- Preloads -------------------------------------------------------------------
+
+test('preloading an explicit choice is refused and saves nothing', () => {
+  const choices = [...SELECTIONS.map(([path]) => path), '/zweitwohnung/privacy/?lang=en',
+    ...PAGE_GROUPS.flatMap((group) => Object.values(group.alt).flatMap((path) => [path + '?lang=en', path + '?lang=de']))];
+  for (const path of choices) {
+    for (const purpose of ['prefetch', 'prefetch;prerender', 'prefetch;anonymous-client-ip']) {
+      for (const mode of ['navigate', 'no-cors']) {
+        const response = decide(page(path, { 'Sec-Purpose': purpose, 'Sec-Fetch-Mode': mode }));
+        assert.equal(response.status, 503, path);
+        assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+        assert.equal(response.headers.get('Set-Cookie'), null);
+        assert.equal(response.headers.get('Location'), null);
+      }
+    }
+    // The click that follows is an ordinary navigation and saves the choice.
+    assert.match(decide(page(path)).headers.get('Set-Cookie'), /^lang=(en|de);/);
+  }
+});
+
+test('preloading ordinary pages is unaffected', () => {
+  const preload = { 'Sec-Purpose': 'prefetch', 'Accept-Language': 'en' };
+  for (const path of ['/company/', '/de/support/', '/zweitwohnung/en/', '/language/home/fr/', '/company/?lang=xx']) {
+    assert.equal(decide(page(path, preload)), null, path);
+  }
+  const entry = decide(page('/zweitwohnung/', preload));
+  expectRedirect(entry, '/zweitwohnung/en/');
+  assert.equal(entry.headers.get('Set-Cookie'), null);
 });

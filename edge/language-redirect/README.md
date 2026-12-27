@@ -3,7 +3,8 @@
 Runs in front of GitHub Pages for eight German/English page pairs. The six
 Zweitwohnung/Ferienwohnung pairs keep automatic selection at their German entry
 URLs. Studio and Support save explicit choices without automatically redirecting
-either their English or German URLs.
+either their English or German URLs. Home, Apps and Games save a choice through
+dedicated `/language/<page>/<language>/` paths, so the homepage needs no route.
 
 ## Behavior
 
@@ -21,13 +22,20 @@ either their English or German URLs.
 5. Unregistered studio pages/assets, unsupported methods and non-navigations pass
    through. Invalid choices do not save a cookie. On automatic app entries, an
    invalid choice still leaves the existing automatic selection in effect.
+6. The six registered `/language/<page>/<language>/` paths save that language and
+   redirect to that page. The path alone decides both; queries cannot change them.
+   Every other `/language/` path passes through.
+7. Browser preloads (`Sec-Purpose: prefetch`) of any explicit choice get an
+   uncacheable 503. Browsers discard it and send the real request on click, so a
+   language is saved only by an actual visit.
 
 The registry at `../../_data/localized-pages.json` supplies all eight groups and
 policies. Run `node _scripts/generate-language-manifest.mjs` at the repository
 root after changes; `--check` detects stale output. Canonical and hreflang URLs
 remain query-free. Both pilot switch links use `?lang=` and work without JavaScript.
 If the Worker is disabled or cookies are blocked, the requested static pilot page
-still loads; persistence is the Worker-dependent part.
+still loads; persistence is the Worker-dependent part. The same holds for the
+selection paths: each has a static, script-free page that forwards to its translation.
 
 ## Routes and cache behavior
 
@@ -37,17 +45,15 @@ still loads; persistence is the Worker-dependent part.
 - `mathricks.com/support/*`
 - `mathricks.com/de/company/*`
 - `mathricks.com/de/support/*`
+- `mathricks.com/language/*`
 
 Cloudflare requires the trailing wildcard to match URLs with query strings:
 [route matching documentation](https://developers.cloudflare.com/workers/configuration/routing/routes/).
 The Worker checks exact registered paths, so the necessary wildcard does not
 activate preference handling on studio legal documents or support assets.
 
-On 2026-12-24, the signed-in zone dashboard showed 13 existing routes. Only
-`mathricks.com/zweitwohnung*` and `mathricks.com/ferienwohnung*` belonged to this
-Worker; the other 11 did not overlap the four proposed section patterns. Recheck
-before deployment and preserve all unrelated Workers. No routes were changed
-while preparing this PR.
+Before deploying, recheck the live routes for overlaps and preserve all
+unrelated Workers.
 
 All redirects are same-origin, return 302, and carry `Cache-Control: private,
 no-store`, `Vary: Accept-Language, Cookie`, and `X-Content-Type-Options: nosniff`.
@@ -103,6 +109,18 @@ curl -sI -H 'Accept: text/html' -H 'Cookie: lang=de' https://mathricks.com/compa
 curl -sI -H 'Accept: text/html' 'https://mathricks.com/de/company/?lang=en&utm_source=test'
 curl -sI -H 'Accept: text/html' -H 'Cookie: lang=en' https://mathricks.com/ferienwohnung/support/
 ```
+
+## Discovery selection release
+
+1. Merge and wait for Pages. Confirm all six `/language/…` fallback pages return
+   200 and forward to the right translation.
+2. Recheck routes, save the current Worker version privately, then deploy.
+3. Verify each selection path returns 302 to its page with the saved cookie, an
+   unknown one returns 404, and the matrix above still holds.
+4. Only then switch Home, Apps and Games to selector links in a separate PR.
+
+To roll back, remove only the `/language/*` route or restore the saved version.
+The fallback pages keep the links working without persistence.
 
 ## Rollback
 

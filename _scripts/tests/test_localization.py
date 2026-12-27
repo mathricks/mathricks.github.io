@@ -25,6 +25,10 @@ class LocalizationTests(unittest.TestCase):
                 target = localization.page_file(self.root, path)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(localization.page_file(ROOT, path), target)
+            for lang, selection in group.get("selection_paths", {}).items():
+                target = localization.page_file(self.root, selection)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(localization.page_file(ROOT, selection), target)
         for item in json.loads((self.root / "_data/navigation.json").read_text()):
             target = localization.page_file(self.root, item["path"])
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -42,6 +46,8 @@ class LocalizationTests(unittest.TestCase):
         navigation = json.loads((self.root / "_data/navigation.json").read_text())
         groups = {g["id"]: g for g in registry["pages"]}
         for group in registry["pages"]:
+            for lang, selection in group.get("selection_paths", {}).items():
+                self.render_fallback(group["id"], lang, selection, group["locales"][lang])
             if group["redirect"] != "manual":
                 continue
             for language, path in group["locales"].items():
@@ -71,6 +77,15 @@ class LocalizationTests(unittest.TestCase):
                                         json.dumps(data["structured_data"]) + '</script></head>')
                 localization.page_file(self.site, path).write_text(page)
 
+    def render_fallback(self, identity, lang, selection, target):
+        """Stand-in for the Jekyll output of the language-selection layout."""
+        output = localization.page_file(self.site, selection)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        url = "https://mathricks.com" + target
+        output.write_text(f'<html lang="{lang}" data-localization-id="{identity}"><head>'
+                         f'<meta name="robots" content="noindex"><link rel="canonical" href="{url}">'
+                         f'<meta http-equiv="refresh" content="0; url={url}"></head><body>'
+                         f'<a href="{url}">Continue</a></body></html>')
 
     def change_json(self, path, mutate):
         target = self.root / path
@@ -266,13 +281,7 @@ class LocalizationTests(unittest.TestCase):
                 source = localization.page_file(self.root, selection)
                 source.parent.mkdir(parents=True, exist_ok=True)
                 source.write_text(f"---\nlayout: language-selection\nlang: {lang}\nlocalization_id: studio\n---\n")
-                output = localization.page_file(self.site, selection)
-                output.parent.mkdir(parents=True, exist_ok=True)
-                url = "https://mathricks.com" + target
-                output.write_text(f'<html lang="{lang}" data-localization-id="studio"><head>'
-                                 f'<meta name="robots" content="noindex"><link rel="canonical" href="{url}">'
-                                 f'<meta http-equiv="refresh" content="0; url={url}"></head><body>'
-                                 f'<a href="{url}">Continue</a></body></html>')
+                self.render_fallback("studio", lang, selection, target)
             for path in ["/company/", "/de/company/"]:
                 output = localization.page_file(self.site, path)
                 action = f"/language/studio/{lang}/" if mode == "selector" else target
@@ -289,6 +298,20 @@ class LocalizationTests(unittest.TestCase):
     def test_static_mode_can_stage_fallbacks_before_activation(self):
         self.stage_switches("static")
         self.assertEqual(localization.validate(self.root, self.site), 11)
+
+    def test_discovery_fallbacks_are_published_while_switches_stay_static(self):
+        registry = json.loads((self.root / "_data/localized-pages.json").read_text())
+        for identity in ["home", "apps", "games"]:
+            group = next(g for g in registry["pages"] if g["id"] == identity)
+            self.assertEqual(group["selection_paths"],
+                             {lang: f"/language/{identity}/{lang}/" for lang in ["en", "de"]})
+            for selection in group["selection_paths"].values():
+                with self.subTest(selection=selection):
+                    page = localization.page_file(self.site, selection)
+                    original = page.read_text()
+                    page.unlink()
+                    self.assert_invalid("Missing HTML output")
+                    page.write_text(original)
 
     def test_selector_switches_resolve_only_to_registered_actions(self):
         self.stage_switches()

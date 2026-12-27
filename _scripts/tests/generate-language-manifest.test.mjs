@@ -67,15 +67,23 @@ test('direct defaults preserve the deployed Worker manifest', () => {
   assert.equal(generateManifest(data), generateManifest(registry));
 });
 
-for (const mode of ['static', 'selector']) {
-  test(`${mode} discovery staging keeps canonical discovery URLs outside the Worker map`, () => {
-    const data = structuredClone(registry);
-    const page = data.pages.find((page) => page.id === 'home');
-    page.switch_mode = mode;
-    if (mode === 'selector') page.selection_paths = { en: '/language/home/en/', de: '/language/home/de/' };
-    assert.equal(generateManifest(data), generateManifest(registry));
+test('maps each selection path to its own registered page and language', async () => {
+  const generated = await import('data:text/javascript,' + encodeURIComponent(generateManifest(registry)));
+  assert.deepEqual(generated.SELECTION_PATHS, {
+    '/language/home/en/': { language: 'en', target: '/' },
+    '/language/home/de/': { language: 'de', target: '/de/' },
+    '/language/apps/en/': { language: 'en', target: '/apps.html' },
+    '/language/apps/de/': { language: 'de', target: '/de/apps/' },
+    '/language/games/en/': { language: 'en', target: '/games.html' },
+    '/language/games/de/': { language: 'de', target: '/de/games/' },
   });
-}
+});
+
+test('activating selector switches needs no Worker change', () => {
+  const data = structuredClone(registry);
+  for (const page of data.pages) if (page.selection_paths) page.switch_mode = 'selector';
+  assert.equal(generateManifest(data), generateManifest(registry));
+});
 
 for (const [name, mutate] of [
   ['unknown switch mode', (page) => { page.switch_mode = 'unknown'; }],
